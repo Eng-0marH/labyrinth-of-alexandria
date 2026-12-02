@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram id="EGJL8237bg1i2NHQXhwl" name="Sequence 2 - Make a move (life loss / gem / HUD update)">
+    <mxGraphModel dx="1776" dy="1133" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="BdmtPEs7iBBglLFHptui-1" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#dae8fc;" value="Angular GameService" vertex="1">
+          <mxGeometry height="835" width="130" x="40" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-2" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#d5e8d4;" value="GameController (api)" vertex="1">
+          <mxGeometry height="835" width="130" x="220" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-3" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#fff2cc;" value="GameFacade (facade)" vertex="1">
+          <mxGeometry height="835" width="130" x="400" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-4" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8cecc;" value="GameEngine (domain)" vertex="1">
+          <mxGeometry height="835" width="130" x="580" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-5" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8cecc;" value="EnemyMovement Strategy" vertex="1">
+          <mxGeometry height="835" width="130" x="760" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-6" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#e1d5e7;" value="EventBus + HUD observer" vertex="1">
+          <mxGeometry height="835" width="130" x="940" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-7" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#d5e8d4;" value="GameStateDto (api)" vertex="1">
+          <mxGeometry height="835" width="130" x="1120" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-8" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;fillColor=none;width=45;height=22;" value="opt" vertex="1">
+          <mxGeometry height="49" width="480" x="585" y="282" as="geometry" />
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-9" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontStyle=2;" value="only if hero is on a WELL or touches an enemy" vertex="1">
+          <mxGeometry height="22" width="430" x="635" y="282" as="geometry" />
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-10" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;fillColor=none;width=45;height=22;" value="opt" vertex="1">
+          <mxGeometry height="49" width="480" x="585" y="327" as="geometry" />
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-11" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontStyle=2;" value="only if a gem is on the hero&#39;s cell" vertex="1">
+          <mxGeometry height="22" width="430" x="635" y="327" as="geometry" />
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-12" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="POST /api/games/{id}/moves {direction}">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="105" y="130" as="sourcePoint" />
+            <mxPoint x="285" y="130" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-13" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="move(id, direction)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285" y="175" as="sourcePoint" />
+            <mxPoint x="465" y="175" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-14" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="playTurn(state, direction)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="465" y="220" as="sourcePoint" />
+            <mxPoint x="645" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-15" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="publish(HeroMoved)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="645" y="265" as="sourcePoint" />
+            <mxPoint x="1005" y="265" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-16" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="publish(LifeLost)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="645" y="310" as="sourcePoint" />
+            <mxPoint x="1005" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-17" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="publish(GemCollected)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="645" y="355" as="sourcePoint" />
+            <mxPoint x="1005" y="355" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-18" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="nextPosition(...) for each enemy">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="645" y="400" as="sourcePoint" />
+            <mxPoint x="825" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-19" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;" value="new enemy cell">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="825" y="445" as="sourcePoint" />
+            <mxPoint x="645" y="445" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-20" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;" value="state updated">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="645" y="490" as="sourcePoint" />
+            <mxPoint x="465" y="490" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-21" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="get events of this turn">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="465" y="535" as="sourcePoint" />
+            <mxPoint x="1005" y="535" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-22" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;" value="events">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1005" y="580" as="sourcePoint" />
+            <mxPoint x="465" y="580" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-23" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;" value="state + events">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="465" y="625" as="sourcePoint" />
+            <mxPoint x="285" y="625" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-24" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="from(state, events)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285" y="670" as="sourcePoint" />
+            <mxPoint x="1185" y="670" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-25" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;" value="GameStateDto (lives, position, compass, gems)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1185" y="715" as="sourcePoint" />
+            <mxPoint x="285" y="715" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="BdmtPEs7iBBglLFHptui-26" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;" value="200 OK + JSON -&gt; HudComponent re-renders">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285" y="760" as="sourcePoint" />
+            <mxPoint x="105" y="760" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

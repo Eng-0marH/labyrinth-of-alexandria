@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram id="N3E_zVdVefzmXN0iGULR" name="Sequence 1 - Start a game">
+    <mxGraphModel dx="715" dy="456" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-1" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#dae8fc;" value="Angular GameService" vertex="1">
+          <mxGeometry height="655" width="130" x="40" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-2" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#d5e8d4;" value="GameController (api)" vertex="1">
+          <mxGeometry height="655" width="130" x="220" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-3" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#fff2cc;" value="GameFacade (facade)" vertex="1">
+          <mxGeometry height="655" width="130" x="400" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-4" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8cecc;" value="GameRepository (domain)" vertex="1">
+          <mxGeometry height="655" width="130" x="580" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-5" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#f8cecc;" value="EnemyFactory (domain)" vertex="1">
+          <mxGeometry height="655" width="130" x="760" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-6" parent="1" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=0;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#e1d5e7;" value="GameStateDto (api)" vertex="1">
+          <mxGeometry height="655" width="130" x="940" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-7" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="POST /api/games {name, mazeId, level, seed}">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="105" y="130" as="sourcePoint" />
+            <mxPoint x="285" y="130" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-8" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="startGame(name, mazeId, level, seed)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285" y="175" as="sourcePoint" />
+            <mxPoint x="465" y="175" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-9" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="findMaze(mazeId)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="465" y="220" as="sourcePoint" />
+            <mxPoint x="645" y="220" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-10" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;" value="Maze">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="645" y="265" as="sourcePoint" />
+            <mxPoint x="465" y="265" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-11" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="createEnemies(level, maze, rng)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="465" y="310" as="sourcePoint" />
+            <mxPoint x="825" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-12" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;" value="enemies (strategy chosen by level)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="825" y="355" as="sourcePoint" />
+            <mxPoint x="465" y="355" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-13" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="save(new GameState)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="465" y="400" as="sourcePoint" />
+            <mxPoint x="645" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-14" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;" value="GameState">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="465" y="445" as="sourcePoint" />
+            <mxPoint x="285" y="445" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-15" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;" value="from(state)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285" y="490" as="sourcePoint" />
+            <mxPoint x="1005" y="490" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-16" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;" value="GameStateDto (incl. HUD)">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1005" y="535" as="sourcePoint" />
+            <mxPoint x="285" y="535" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aVSQRGDTlW6AoEUlk1t1-17" edge="1" parent="1" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;endSize=8;" value="201 Created + JSON">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="285" y="580" as="sourcePoint" />
+            <mxPoint x="105" y="580" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

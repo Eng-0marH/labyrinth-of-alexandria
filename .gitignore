@@ -1,0 +1,7 @@
+server/target/
+client/node_modules/
+client/dist/
+client/.angular/
+.idea/
+.vscode/
+*.class
