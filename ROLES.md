@@ -1,60 +1,74 @@
 # Team Roles
 
-Four people, four roles. Everyone must still be able to explain the whole project to the TA, so review each other's work.
+Four people, four parts of similar size. Everyone must still understand the whole project (the TA asks anyone anything), so review each other's pull requests.
 
-## Words you will hear
+Server code lives in `server/labyrinth/src/main/java/com/alexu/cse223/labyrinth/` (tests in the matching `src/test/...`). Each person writes the tests for their own part.
 
-|  |  |
-|---|---|
-| Server / Spring Boot | The Java program that holds ALL the game rules and answers requests |
-| Client / Angular | The web page in the browser. It only draws things and sends key presses |
-| REST API / endpoint | A URL the client calls, e.g. `POST /api/games/5/moves`. Request and answer are JSON text |
-| Controller | Java class that receives the HTTP request. Does no thinking, only forwards |
-| Facade | One small class (`GameFacade`) the controller talks to. It hides the engine, maze, enemies |
-| DTO | A plain data box sent to the client (we never send our internal objects) |
-| Domain | The pure game: maze, hero, enemies, rules. Knows nothing about HTTP |
-| Strategy | One interchangeable "how an enemy moves" class per level |
-| Observer | The engine shouts "a life was lost!"; anyone listening (the HUD) reacts. Engine does not know who listens |
-| Factory / Builder | One place that creates enemies / mazes, so a change happens in one spot |
-| Singleton | A class that has exactly one instance (`GameRegistry`) |
-| Seed | A number that makes "random" repeat identically — needed for testing |
-| JUnit / JaCoCo | Tests / a report saying what percent of code the tests ran (need ≥ 80%) |
-| Javadoc | Comments above public methods that become an HTML manual |
-| UML | The diagrams: use-case (who does what) and sequence (who calls whom, in order) |
-
-##which folder
-
-| Role | Folders |
-|---|---|
-| 1 Rules  | `domain/model`, `domain/engine` |
-| 2 Behaviour & Maze  | `domain/strategy`, `domain/creation`, `domain/adapter`, `domain/repository` |
-| 3 API & Integration  | `api`, `facade`, `domain/events`, `config` |
-| 4 Client & Documentation  | `client/`, `docs/`, `README.md` |
-
-(all server folders are under `server/src/main/java/com/alexu/cse223/labyrinth/`; each role also writes the tests in the matching `server/src/test/...` folder)
+| | Part | Owns |
+|---|---|---|
+| **A** | Game rules | `domain/model`, `domain/engine` |
+| **B** | Enemies & mazes | `domain/strategy`, `domain/creation`, `domain/adapter` |
+| **C** | Events, facade & REST API | `domain/events`, `domain/repository`, `facade`, `api`, `config` |
+| **D** | Angular client | `client/` |
 
 ---
 
-## Role 1 — Rules  (the game's brain)
-- **You own:** `domain/model`, `domain/engine`.
-- **In plain words:** you decide what happens when the hero steps somewhere.
-- **Learn first (~4 h):** Java `record`, `enum`, `interface`, `List`/`Map`; JUnit 5 (`@Test`, `assertEquals`, `assertThrows`).
-- **First 3 days:** (1) read `Position`, `Maze`, `Hero`, `GameState`, then `GameEngine.playTurn` line by line and explain it to the team. (2) Run `GameEngineTest`; change an expected number and watch it fail. (3) Write your first new test yourself.
+## A — Game rules
+Everything that happens when the hero acts.
+- Model: `Position`, `Direction`, `Cell`/`CellType`, `Maze`, `Hero`, `Enemy`, `Gem`, `GameState`, `GameStatus`.
+- `RandomSource` interface (seeded, no `Math.random()` anywhere).
+- `GameEngine`: the turn loop (hero move → cell effects → enemies move → collisions → gem spawn → publish events).
+- Rules: wall/off-grid move rejected without using a turn, enemy contact, well, loophole teleport (no re-trigger on arrival), gem pick-up (cap 5), win on exit, loss at 0 lives, no moves after game end, no two enemies in one cell, score counters.
+- `GemSpawner` (probability `p`, max `G` gems).
+- Tests: every rule above, with a fixed seed.
 
-## Role 2 — Behaviour & Maze  (enemies, mazes, storage)
-- **You own:** `domain/strategy`, `domain/creation`, `domain/adapter`, `domain/repository`.
-- **In plain words:** you make enemies smart, make mazes loadable, and keep games stored.
-- **Learn first (~5 h):** Strategy, Factory, Builder, Singleton on refactoring.guru (read, don't memorise); BFS from your Data Structures course; `Optional`; `volatile` / `synchronized` basics.
-- **First 3 days:** (1) read the three strategy classes and `EnemyFactory`. (2) Draw a 5×5 grid on paper and walk BFS by hand. (3) Add a second maze in `GameRegistry` (the spec needs two) and see it load.
+## B — Enemies & mazes
+Everything about how enemies think and how mazes are built and loaded.
+- `EnemyMovementStrategy` + `RandomWalk` (easy), `GreedyChase` (medium), `ShortestPathChase` (hard, BFS).
+- A level registry that maps level → strategy, so adding a 4th level means one new class + one registration line.
+- Creational patterns: `EnemyFactory` (Factory Method) and `MazeBuilder` (Builder).
+- `MazeSource` interface, a JSON loader and a legacy-text-format adapter, `MazeValidator` (one entrance, exits reachable via BFS, loopholes paired).
+- At least two mazes shipped as resource files.
+- Tests: each strategy on a fixed seeded maze, validator accepts/rejects, loader.
 
-## Role 3 — API & Integration  (the bridge)
-- **You own:** `api`, `facade`, `domain/events`, `config`.
-- **In plain words:** you connect the browser to the game and turn game happenings into HUD updates.
-- **Learn first (~5 h):** HTTP basics (GET/POST, status codes 200/201/400/404/409, JSON); Spring Boot `@RestController`, `@RequestBody`, `@PathVariable`, `@Bean`, `@RestControllerAdvice`; Postman or curl.
-- **First 3 days:** (1) call the running API with curl: start a game, make moves, provoke a 400, a 404, a 409. (2) Read `GameController`, `GameFacade`, `AppConfig`, `ApiExceptionHandler`. (3) Draw one request's path through the layers on paper and compare with the sequence diagram.
+## C — Events, facade & REST API
+The bridge between the game and the outside world.
+- Domain events (`HeroMoved`, `LifeLost`, `GemCollected`, `TeleportedThroughLoophole`, `GameEnded`, …) and the Observer infrastructure (`GameEventListener`, publisher).
+- Observers: `HudProjector` (builds the HUD data incl. compass bearing) and an event log.
+- `GameRepository` (in-memory) and `GameRegistry` (hand-written Singleton, thread-safe).
+- `GameFacade`: `startGame`, `move`, `getHud`, `restart`.
+- REST controllers, DTOs, `@RestControllerAdvice` (400 / 404 / 409 with a JSON error body), CORS for `localhost:4200`, bean wiring.
+- Add JaCoCo to `pom.xml`.
+- Tests: observer receives every event type, facade, controllers with MockMvc, error responses.
 
-## Role 4 — Client & Documentation  (what the player sees, what the TA reads)
-- **You own:** `client/`, `docs/`, `README.md`.
-- **In plain words:** you make it playable and make sure everything required is submitted.
-- **Learn first (~6 h):** the official Angular "Getting started" tutorial (components, templates, `@if`/`@for`, services, `HttpClient`); the browser Network tab; draw.io basics.
-- **First 3 days:** (1) run the client; change a color, add a word to the title. (2) Read `AppComponent`, `GameService`, `HudComponent`. (3) Open the Network tab, press an arrow key, and look at the request and response JSON.
+## D — Angular client
+Everything the player sees. No game rules in TypeScript.
+- Typed models matching the API JSON, `GameService` (`HttpClient`).
+- Screens: start (name, maze, level), board (maze, hero, enemies, gems), end screen with score.
+- Keyboard/arrow input → one `POST .../moves` per key.
+- `HudComponent`: lives, position, turn, gems, level, rotating compass arrow — displays only what the server sends.
+- Decide fog-of-war or full view (write the choice in the README).
+- Start immediately against a fake JSON file/mock service; switch to the real API when C's endpoints are live.
+
+---
+
+## Order of work
+
+**Step 0 — shared contract (everyone, about 2 days, merge before going on).** Only skeletons: interfaces, records, enums, empty classes.
+- A pushes the model classes and `RandomSource`.
+- B pushes `EnemyMovementStrategy` and `MazeSource`.
+- C pushes the event classes, the listener interface, the DTO classes, and an example JSON for each endpoint (put it in the README API section).
+- D pushes the TypeScript models from C's example JSON and a mock service.
+
+**Step 1 — in parallel.** Each person builds their own part against the Step 0 interfaces. If a collaborator isn't ready, use a stub or Mockito mock instead of waiting.
+- C's `GameFacade` needs A's engine and B's factory/registry to run for real. Until then, test it with mocks.
+- A's engine needs at least one working strategy to run full turns. Until B's are done, use a trivial test strategy.
+
+**Step 2 — integration.** Order matters: A + B finish → C wires the facade and API → D switches from mock to the real API. Then play it end to end together and fix mismatches.
+
+**Step 3 — together.** Push coverage past 80% (check the JaCoCo report; each person covers their own part), then clean-up and rehearsal.
+
+## Working rules
+- One branch per person (`a/engine`, `b/strategies`, …), small pull requests, someone else reviews before merge.
+- Commit tests with the code, not at the end.
+- Changing a shared interface or JSON shape? Tell the group first, then edit it in its own small PR.
