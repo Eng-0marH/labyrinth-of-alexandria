@@ -1,8 +1,8 @@
 package com.alexu.cse223.labyrinth.domain.model;
 
 /**
- * A cell coordinate on the maze grid. x is the column, y is the row.
- * (0, 0) is the top-left cell, and y grows downwards.
+ * A cell on the maze grid. {@code x} is the column, {@code y} is the row,
+ * (0, 0) is the top-left cell, and {@code y} grows downwards.
  *
  * @param x the column
  * @param y the row
@@ -10,11 +10,11 @@ package com.alexu.cse223.labyrinth.domain.model;
 public record Position(int x, int y) {
 
     /**
-     * Gives the position shifted by dx columns and dy rows.
-     * May be outside the maze; the Maze class checks that.
+     * Returns the cell {@code dx} columns and {@code dy} rows away.
+     * The result may be outside the maze; {@code Maze} treats that as a wall.
      *
-     * @param dx columns to move (negative = left)
-     * @param dy rows to move (negative = up)
+     * @param dx columns to add (negative = left)
+     * @param dy rows to add (negative = up)
      * @return a new position, this one is unchanged
      */
     public Position translate(int dx, int dy) {
@@ -22,10 +22,10 @@ public record Position(int x, int y) {
     }
 
     /**
-     * Distance in steps between two positions if there were no walls.
+     * Steps between this cell and another, ignoring walls.
      *
-     * @param other the position to measure to
-     * @return |dx| + |dy|, never negative
+     * @param other the other cell
+     * @return {@code |dx| + |dy|}
      */
     public int manhattanDistance(Position other) {
         return Math.abs(x - other.x) + Math.abs(y - other.y);
