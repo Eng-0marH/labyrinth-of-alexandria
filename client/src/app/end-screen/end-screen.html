@@ -1,0 +1,17 @@
+@if (gameState(); as state) {
+  <section class="end-box">
+    @if (state.status === 'WON') {
+      <h2>You escaped the labyrinth!</h2>
+    } @else {
+      <h2>You ran out of lives.</h2>
+    }
+
+    <p class="score">Score: {{ state.score }}</p>
+    <p>Turns: {{ state.hud.turnNumber }} · Gems: {{ state.hud.gemsCollected }}</p>
+
+    <div class="buttons">
+      <button (click)="playAgain()">Play again</button>
+      <button (click)="backToStart()">Choose another maze</button>
+    </div>
+  </section>
+}

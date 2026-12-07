@@ -1,1 +1,41 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --harbour-blue: #12303f;
+  --deep-night: #0a1b25;
+  --limestone: #e8e1cf;
+  --gold: #d4a937;
+  --danger-red: #c0495a;
+  --text-light: #f3efe3;
+}
+
+body {
+  margin: 0;
+  background: var(--harbour-blue);
+  color: var(--text-light);
+  font-family: Palatino, 'Palatino Linotype', Georgia, serif;
+}
+
+button {
+  padding: 10px 20px;
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--gold);
+  color: var(--deep-night);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--text-light);
+  outline-offset: 2px;
+}
+
+.error-message {
+  color: var(--danger-red);
+}

@@ -1,0 +1,30 @@
+<section class="start-box">
+  <label>
+    Your name
+    <input type="text" [(ngModel)]="playerName" placeholder="Hero name" />
+  </label>
+
+  <label>
+    Maze
+    <select [(ngModel)]="selectedMazeName">
+      @for (mazeName of availableMazeNames; track mazeName) {
+        <option [value]="mazeName">{{ mazeName }}</option>
+      }
+    </select>
+  </label>
+
+  <label>
+    Level
+    <select [(ngModel)]="selectedLevelNumber">
+      @for (level of availableLevels; track level.levelNumber) {
+        <option [ngValue]="level.levelNumber">{{ level.levelName }}</option>
+      }
+    </select>
+  </label>
+
+  @if (errorMessage() !== '') {
+    <p class="error-message">{{ errorMessage() }}</p>
+  }
+
+  <button (click)="startGame()">Enter the labyrinth</button>
+</section>
