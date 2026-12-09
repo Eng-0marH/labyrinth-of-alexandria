@@ -6,8 +6,12 @@ import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.model.RandomSource;
 
 /**
- * Decides where an enemy moves next. One class per difficulty level implements this.
- * Temporary stand-in written by Role A; B owns the real interface and the three levels.
+ * Decides where an enemy moves next. This is the Strategy interface: each difficulty level plugs
+ * in its own implementation ({@link RandomWalkStrategy}, {@link GreedyChaseStrategy},
+ * {@link ShortestPathChaseStrategy}) and the {@link LevelRegistry} picks one per game.
+ *
+ * <p>The engine calls {@code nextMove} once per enemy per turn and ignores an answer that is a
+ * wall, well, loophole or a cell another enemy occupies (that enemy then stays put).
  */
 public interface EnemyMovementStrategy {
 
