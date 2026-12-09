@@ -1,0 +1,20 @@
+@if (gameState(); as state) {
+  <section class="game-area">
+    <div class="maze" [style.grid-template-columns]="'repeat(' + numberOfColumns() + ', 44px)'">
+      @for (rowOfCells of state.mazeCells; track $index; let rowIndex = $index) {
+        @for (cellType of rowOfCells; track $index; let columnIndex = $index) {
+          <div [class]="'square square-' + cellType.toLowerCase()">
+            {{ getSquareSymbol(state, rowIndex, columnIndex) }}
+          </div>
+        }
+      }
+    </div>
+
+    <app-hud [hudInfo]="state.hud" />
+  </section>
+
+  <p class="help-text">Use the arrow keys to move.</p>
+  @if (errorMessage() !== '') {
+    <p class="error-message">{{ errorMessage() }}</p>
+  }
+}

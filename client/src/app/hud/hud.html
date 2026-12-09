@@ -1,0 +1,13 @@
+<aside class="hud">
+  <div class="compass" aria-label="Compass pointing to the exit">
+    <span class="compass-arrow" [style.transform]="'rotate(' + hudInfo().compassBearingDegrees + 'deg)'">⬆</span>
+  </div>
+
+  <ul class="hud-list">
+    <li>Lives: {{ hudInfo().lives }}</li>
+    <li>Position: row {{ hudInfo().heroPosition.row }}, column {{ hudInfo().heroPosition.column }}</li>
+    <li>Turn: {{ hudInfo().turnNumber }}</li>
+    <li>Gems: {{ hudInfo().gemsCollected }}</li>
+    <li>Level: {{ hudInfo().level }}</li>
+  </ul>
+</aside>

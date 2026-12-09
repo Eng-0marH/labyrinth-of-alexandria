@@ -1,0 +1,47 @@
+.game-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.maze {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border: 2px solid var(--gold);
+  border-radius: 8px;
+  background: var(--deep-night);
+}
+
+.square {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.5rem;
+}
+
+.square-wall {
+  background: #24505f;
+}
+
+.square-floor,
+.square-well,
+.square-loophole {
+  background: var(--limestone);
+}
+
+.square-entrance {
+  background: #cfc7ae;
+}
+
+.square-exit {
+  background: var(--gold);
+}
+
+.help-text {
+  margin-top: 16px;
+}
