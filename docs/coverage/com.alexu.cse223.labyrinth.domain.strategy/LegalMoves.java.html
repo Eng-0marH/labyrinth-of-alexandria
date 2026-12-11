@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LegalMoves.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.strategy</a> &gt; <span class="el_source">LegalMoves.java</span></div><h1>LegalMoves.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.strategy;
+
+import com.alexu.cse223.labyrinth.domain.model.CellType;
+import com.alexu.cse223.labyrinth.domain.model.Direction;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Shared helpers for enemy strategies: which cells an enemy may stand on and which
+ * neighbours it can step to. Keeping the rule &quot;enemies walk only on FLOOR&quot; in one place
+ * means the three strategies cannot disagree about it.
+ */
+public final class LegalMoves {
+
+    private LegalMoves() {
+    }
+
+    /**
+     * Tells whether an enemy may stand on a cell. Enemies walk only on FLOOR cells.
+     * The ENTRANCE and EXIT are safe cells for the hero, and WALL, WELL and LOOPHOLE are
+     * never enterable; cells outside the grid count as WALL.
+     *
+     * @param maze     the maze to look in
+     * @param position the cell to test
+     * @return true for FLOOR cells, false otherwise
+     */
+    public static boolean isEnterable(Maze maze, Position position) {
+<span class="fc" id="L31">        CellType type = maze.typeAt(position);</span>
+<span class="fc bfc" id="L32" title="All 2 branches covered.">        return type == CellType.FLOOR;</span>
+    }
+
+    /**
+     * Lists the cells an enemy can step to from a position. The order is always the order of
+     * {@link Direction#values()} (UP, DOWN, LEFT, RIGHT), so results are deterministic.
+     *
+     * @param maze the maze to look in
+     * @param from the cell the enemy stands on
+     * @return the enterable neighbouring cells, empty if the enemy is boxed in
+     */
+    public static List&lt;Position&gt; neighbours(Maze maze, Position from) {
+<span class="fc" id="L44">        List&lt;Position&gt; result = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        for (Direction direction : Direction.values()) {</span>
+<span class="fc" id="L46">            Position next = direction.move(from);</span>
+<span class="fc bfc" id="L47" title="All 2 branches covered.">            if (isEnterable(maze, next)) {</span>
+<span class="fc" id="L48">                result.add(next);</span>
+            }
+        }
+<span class="fc" id="L51">        return result;</span>
+    }
+
+    /**
+     * Picks one cell uniformly at random.
+     *
+     * @param options the candidate cells, must not be empty
+     * @param random  the source of randomness (never {@code Math.random()})
+     * @return one of the options
+     * @throws IllegalArgumentException if {@code options} is empty
+     */
+    public static Position pickRandom(List&lt;Position&gt; options, RandomSource random) {
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (options.isEmpty()) {</span>
+<span class="fc" id="L64">            throw new IllegalArgumentException(&quot;Cannot pick from an empty list of cells&quot;);</span>
+        }
+<span class="fc" id="L66">        return options.get(random.nextInt(options.size()));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

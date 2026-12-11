@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>LevelRegistry.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.strategy</a> &gt; <span class="el_source">LevelRegistry.java</span></div><h1>LevelRegistry.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.strategy;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Maps a level name to its {@link LevelProfile}. The registry is the only place that knows which
+ * levels exist, so adding a fourth level means one new strategy class plus one
+ * {@link #register(LevelProfile)} line; no existing class changes.
+ */
+<span class="fc" id="L14">public class LevelRegistry {</span>
+
+<span class="fc" id="L16">    private final Map&lt;String, LevelProfile&gt; profiles = new LinkedHashMap&lt;&gt;();</span>
+
+    /**
+     * Creates a registry that already holds EASY, MEDIUM and HARD.
+     *
+     * @return a registry filled by {@link DefaultLevels#registerAll(LevelRegistry)}
+     */
+    public static LevelRegistry withDefaults() {
+<span class="fc" id="L24">        LevelRegistry registry = new LevelRegistry();</span>
+<span class="fc" id="L25">        DefaultLevels.registerAll(registry);</span>
+<span class="fc" id="L26">        return registry;</span>
+    }
+
+    /**
+     * Adds a level.
+     *
+     * @param profile the level to add
+     * @return this registry, so calls can be chained
+     * @throws IllegalArgumentException if a level with the same name is already registered
+     */
+    public LevelRegistry register(LevelProfile profile) {
+<span class="fc bfc" id="L37" title="All 2 branches covered.">        if (profiles.containsKey(profile.id())) {</span>
+<span class="fc" id="L38">            throw new IllegalArgumentException(&quot;Level &quot; + profile.id() + &quot; is already registered&quot;);</span>
+        }
+<span class="fc" id="L40">        profiles.put(profile.id(), profile);</span>
+<span class="fc" id="L41">        return this;</span>
+    }
+
+    /**
+     * Looks a level up. The name is case-insensitive.
+     *
+     * @param level the level name, for example &quot;hard&quot;
+     * @return the registered profile
+     * @throws UnknownLevelException if no such level is registered
+     */
+    public LevelProfile profile(String level) {
+<span class="fc bfc" id="L52" title="All 2 branches covered.">        LevelProfile profile = level == null ? null : profiles.get(level.trim().toUpperCase(Locale.ROOT));</span>
+<span class="fc bfc" id="L53" title="All 2 branches covered.">        if (profile == null) {</span>
+<span class="fc" id="L54">            throw new UnknownLevelException(level, profiles.keySet());</span>
+        }
+<span class="fc" id="L56">        return profile;</span>
+    }
+
+    /**
+     * Builds the movement strategy of a level.
+     *
+     * @param level the level name (case-insensitive)
+     * @return a new strategy instance
+     * @throws UnknownLevelException if no such level is registered
+     */
+    public EnemyMovementStrategy strategyFor(String level) {
+<span class="fc" id="L67">        return profile(level).newStrategy();</span>
+    }
+
+    /**
+     * Lists the registered level names in registration order.
+     *
+     * @return the names, for example [EASY, MEDIUM, HARD]
+     */
+    public List&lt;String&gt; levels() {
+<span class="fc" id="L76">        return new ArrayList&lt;&gt;(profiles.keySet());</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

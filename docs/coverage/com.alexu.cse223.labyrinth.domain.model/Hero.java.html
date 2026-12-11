@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Hero.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model</a> &gt; <span class="el_source">Hero.java</span></div><h1>Hero.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model;
+
+/**
+ * The player's explorer. Holds the position, the lives and the gems collected.
+ * It only stores state. The rules (when to lose a life, when to teleport) are in GameEngine.
+ */
+public class Hero {
+
+    /** Lives the hero starts with. */
+    public static final int START_LIVES = 3;
+
+    /** Lives can never go above this. */
+    public static final int MAX_LIVES = 5;
+
+    private Position position;
+<span class="fc" id="L16">    private int lives = START_LIVES;</span>
+<span class="fc" id="L17">    private int gemsCollected = 0;</span>
+
+    /**
+     * Creates a hero with 3 lives and no gems.
+     *
+     * @param start the cell the hero starts on, normally the maze entrance
+     */
+<span class="fc" id="L24">    public Hero(Position start) {</span>
+<span class="fc" id="L25">        this.position = start;</span>
+<span class="fc" id="L26">    }</span>
+
+    /**
+     * Gives the hero's current cell.
+     *
+     * @return the current position
+     */
+    public Position position() {
+<span class="fc" id="L34">        return position;</span>
+    }
+
+    /**
+     * Gives the lives left.
+     *
+     * @return the lives, between 0 and MAX_LIVES
+     */
+    public int lives() {
+<span class="fc" id="L43">        return lives;</span>
+    }
+
+    /**
+     * Gives the number of gems picked up so far.
+     *
+     * @return the gem count, also counts gems picked up at full lives
+     */
+    public int gemsCollected() {
+<span class="fc" id="L52">        return gemsCollected;</span>
+    }
+
+    /**
+     * Puts the hero on a cell. Used for normal moves, teleporting and returning to the entrance.
+     *
+     * @param newPosition the cell to stand on
+     */
+    public void moveTo(Position newPosition) {
+<span class="fc" id="L61">        this.position = newPosition;</span>
+<span class="fc" id="L62">    }</span>
+
+    /**
+     * Takes one life away.
+     */
+    public void loseLife() {
+<span class="fc" id="L68">        lives--;</span>
+<span class="fc" id="L69">    }</span>
+
+    /**
+     * Picks up a gem: the gem count goes up by one and the hero gains a life, up to MAX_LIVES.
+     */
+    public void collectGem() {
+<span class="fc" id="L75">        gemsCollected++;</span>
+<span class="fc" id="L76">        lives = Math.min(lives + 1, MAX_LIVES);</span>
+<span class="fc" id="L77">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

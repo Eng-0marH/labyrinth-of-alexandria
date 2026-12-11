@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameState.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model</a> &gt; <span class="el_source">GameState.java</span></div><h1>GameState.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.model;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Everything that makes up one running game: the maze, the hero, the enemies,
+ * the gems on the board, the status and the turn count.
+ * It only stores state. The rules are in GameEngine.
+ */
+public class GameState {
+
+    private final Maze maze;
+    private final Hero hero;
+    private final List&lt;Enemy&gt; enemies;
+<span class="fc" id="L17">    private final Set&lt;Position&gt; gems = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L18">    private GameStatus status = GameStatus.PLAYING;</span>
+<span class="fc" id="L19">    private int turns = 0;</span>
+
+    /**
+     * Creates a new game with the hero on the maze entrance, no gems, and turn 0.
+     *
+     * @param maze    the maze to play in, must have an entrance
+     * @param enemies the enemies, already placed on their starting cells
+     */
+<span class="fc" id="L27">    public GameState(Maze maze, List&lt;Enemy&gt; enemies) {</span>
+<span class="fc" id="L28">        this.maze = maze;</span>
+<span class="fc" id="L29">        this.hero = new Hero(maze.entrance());</span>
+<span class="fc" id="L30">        this.enemies = enemies;</span>
+<span class="fc" id="L31">    }</span>
+
+    /**
+     * Gives the maze.
+     *
+     * @return the maze of this game
+     */
+    public Maze maze() {
+<span class="fc" id="L39">        return maze;</span>
+    }
+
+    /**
+     * Gives the hero.
+     *
+     * @return the hero of this game
+     */
+    public Hero hero() {
+<span class="fc" id="L48">        return hero;</span>
+    }
+
+    /**
+     * Gives the enemies. The list itself is returned, not a copy.
+     *
+     * @return the enemies of this game
+     */
+    public List&lt;Enemy&gt; enemies() {
+<span class="fc" id="L57">        return enemies;</span>
+    }
+
+    /**
+     * Gives the positions of the gems lying on the board. The set itself is returned,
+     * so the engine can add and remove gems. A Set cannot hold the same cell twice.
+     *
+     * @return the gem positions
+     */
+    public Set&lt;Position&gt; gems() {
+<span class="fc" id="L67">        return gems;</span>
+    }
+
+    /**
+     * Gives the status of the game.
+     *
+     * @return PLAYING, WON or LOST
+     */
+    public GameStatus status() {
+<span class="fc" id="L76">        return status;</span>
+    }
+
+    /**
+     * Gives the number of turns played so far.
+     *
+     * @return the turn count, 0 for a new game
+     */
+    public int turns() {
+<span class="fc" id="L85">        return turns;</span>
+    }
+
+    /**
+     * Tells whether the game has ended.
+     *
+     * @return true if the status is WON or LOST
+     */
+    public boolean isOver() {
+<span class="fc bfc" id="L94" title="All 2 branches covered.">        return status != GameStatus.PLAYING;</span>
+    }
+
+    /**
+     * Changes the status, for example to WON or LOST.
+     *
+     * @param newStatus the new status
+     */
+    public void setStatus(GameStatus newStatus) {
+<span class="fc" id="L103">        this.status = newStatus;</span>
+<span class="fc" id="L104">    }</span>
+
+    /**
+     * Counts one more turn.
+     */
+    public void nextTurn() {
+<span class="fc" id="L110">        turns++;</span>
+<span class="fc" id="L111">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

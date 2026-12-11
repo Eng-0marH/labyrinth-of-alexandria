@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShortestPathChaseStrategy.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.strategy</a> &gt; <span class="el_source">ShortestPathChaseStrategy.java</span></div><h1>ShortestPathChaseStrategy.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.strategy;
+
+import com.alexu.cse223.labyrinth.domain.model.Direction;
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import java.util.ArrayDeque;
+import java.util.Deque;
+
+/**
+ * Hard level: the enemy hunts the hero through the maze along a shortest path, recomputed every
+ * turn with a breadth-first search.
+ *
+ * &lt;p&gt;The search starts at the hero and spreads outwards over cells enemies may enter, so one
+ * search gives the distance of every cell to the hero. The enemy then steps to the neighbour with
+ * the smallest distance. Starting from the hero (and not from the enemy) also works when the hero
+ * stands on a LOOPHOLE cell, which enemies cannot enter: they simply gather next to it.
+ */
+<span class="fc" id="L20">public class ShortestPathChaseStrategy implements EnemyMovementStrategy {</span>
+
+    private static final int UNREACHED = -1;
+
+<span class="fc" id="L24">    private final EnemyMovementStrategy wander = new RandomWalkStrategy();</span>
+
+    /**
+     * Chooses the next cell on a shortest walking path to the hero. Ties between equally short
+     * paths are broken by the order UP, DOWN, LEFT, RIGHT, so the choice is deterministic. If the
+     * hero cannot be reached on foot (for example she teleported into a separate region), the
+     * enemy wanders at random instead of freezing.
+     *
+     * @param enemy        the enemy that is about to move
+     * @param maze         the maze it walks in
+     * @param heroPosition where the hero is now
+     * @param random       the source of randomness, only used when the hero is unreachable
+     * @return the next cell on a shortest path, or the enemy's own cell when it already stands
+     *         next to a hero it cannot step onto
+     */
+    @Override
+    public Position nextMove(Enemy enemy, Maze maze, Position heroPosition, RandomSource random) {
+<span class="fc" id="L41">        Position from = enemy.position();</span>
+<span class="fc" id="L42">        int[][] distance = distancesTo(maze, heroPosition);</span>
+<span class="fc" id="L43">        int here = distanceAt(distance, from);</span>
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (here == UNREACHED) {</span>
+<span class="fc" id="L45">            return wander.nextMove(enemy, maze, heroPosition, random);</span>
+        }
+
+<span class="fc" id="L48">        Position best = from;</span>
+<span class="fc" id="L49">        int bestDistance = here;</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        for (Position option : LegalMoves.neighbours(maze, from)) {</span>
+<span class="fc" id="L51">            int d = distanceAt(distance, option);</span>
+<span class="pc bpc" id="L52" title="1 of 4 branches missed.">            if (d != UNREACHED &amp;&amp; d &lt; bestDistance) {</span>
+<span class="fc" id="L53">                best = option;</span>
+<span class="fc" id="L54">                bestDistance = d;</span>
+            }
+        }
+<span class="fc" id="L57">        return best;</span>
+    }
+
+    /** Breadth-first search from the hero over enterable cells; result is indexed [y][x]. */
+    private int[][] distancesTo(Maze maze, Position hero) {
+<span class="fc" id="L62">        int[][] distance = new int[maze.height()][maze.width()];</span>
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        for (int[] row : distance) {</span>
+<span class="fc" id="L64">            java.util.Arrays.fill(row, UNREACHED);</span>
+        }
+<span class="fc" id="L66">        distance[hero.y()][hero.x()] = 0;</span>
+<span class="fc" id="L67">        Deque&lt;Position&gt; queue = new ArrayDeque&lt;&gt;();</span>
+<span class="fc" id="L68">        queue.add(hero);</span>
+<span class="fc bfc" id="L69" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
+<span class="fc" id="L70">            Position current = queue.poll();</span>
+<span class="fc" id="L71">            int next = distance[current.y()][current.x()] + 1;</span>
+<span class="fc bfc" id="L72" title="All 2 branches covered.">            for (Direction direction : Direction.values()) {</span>
+<span class="fc" id="L73">                Position neighbour = direction.move(current);</span>
+<span class="fc bfc" id="L74" title="All 4 branches covered.">                if (LegalMoves.isEnterable(maze, neighbour) &amp;&amp; distance[neighbour.y()][neighbour.x()] == UNREACHED) {</span>
+<span class="fc" id="L75">                    distance[neighbour.y()][neighbour.x()] = next;</span>
+<span class="fc" id="L76">                    queue.add(neighbour);</span>
+                }
+            }
+        }
+<span class="fc" id="L80">        return distance;</span>
+    }
+
+    private int distanceAt(int[][] distance, Position position) {
+<span class="fc" id="L84">        return distance[position.y()][position.x()];</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

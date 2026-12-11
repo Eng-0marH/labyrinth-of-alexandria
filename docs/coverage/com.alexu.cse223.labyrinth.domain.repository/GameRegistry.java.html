@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameRegistry.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.repository</a> &gt; <span class="el_source">GameRegistry.java</span></div><h1>GameRegistry.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.repository;
+
+import com.alexu.cse223.labyrinth.domain.adapter.MazeCatalog;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Thread-safe Singleton holding all live {@link GameSession}s and the shipped {@link MazeCatalog}.
+ *
+ * &lt;p&gt;Uses the Initialization-on-Demand Holder idiom so the sole instance is created lazily
+ * and safely across threads without synchronization overhead on every {@link #getInstance()} call.
+ */
+public final class GameRegistry implements GameRepository {
+
+<span class="fc" id="L16">    private final Map&lt;String, GameSession&gt; sessions = new ConcurrentHashMap&lt;&gt;();</span>
+    private final MazeCatalog mazeCatalog;
+
+    /** Private constructor prevents external instantiation. */
+<span class="fc" id="L20">    private GameRegistry() {</span>
+<span class="fc" id="L21">        this.mazeCatalog = MazeCatalog.shipped();</span>
+<span class="fc" id="L22">    }</span>
+
+    /** Lazy, thread-safe holder guaranteed by JVM class initialization. */
+    private static final class Holder {
+<span class="fc" id="L26">        private static final GameRegistry INSTANCE = new GameRegistry();</span>
+    }
+
+    /**
+     * Returns the single shared {@code GameRegistry} instance.
+     *
+     * @return the sole registry instance
+     */
+    public static GameRegistry getInstance() {
+<span class="fc" id="L35">        return Holder.INSTANCE;</span>
+    }
+
+    /**
+     * Returns the shared catalogue of available mazes.
+     *
+     * @return the maze catalogue
+     */
+    public MazeCatalog mazeCatalog() {
+<span class="fc" id="L44">        return mazeCatalog;</span>
+    }
+
+    @Override
+    public void save(GameSession session) {
+<span class="fc" id="L49">        sessions.put(session.id(), session);</span>
+<span class="fc" id="L50">    }</span>
+
+    @Override
+    public Optional&lt;GameSession&gt; findById(String gameId) {
+<span class="fc bfc" id="L54" title="All 2 branches covered.">        if (gameId == null) {</span>
+<span class="fc" id="L55">            return Optional.empty();</span>
+        }
+<span class="fc" id="L57">        return Optional.ofNullable(sessions.get(gameId));</span>
+    }
+
+    @Override
+    public boolean deleteById(String gameId) {
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        if (gameId == null) {</span>
+<span class="fc" id="L63">            return false;</span>
+        }
+<span class="fc bfc" id="L65" title="All 2 branches covered.">        return sessions.remove(gameId) != null;</span>
+    }
+
+    @Override
+    public void clear() {
+<span class="fc" id="L70">        sessions.clear();</span>
+<span class="fc" id="L71">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.api</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.api;
+
+import com.alexu.cse223.labyrinth.domain.adapter.UnknownMazeException;
+import com.alexu.cse223.labyrinth.domain.creation.InvalidMazeException;
+import com.alexu.cse223.labyrinth.domain.engine.GameOverException;
+import com.alexu.cse223.labyrinth.domain.engine.IllegalMoveException;
+import com.alexu.cse223.labyrinth.domain.repository.GameNotFoundException;
+import com.alexu.cse223.labyrinth.domain.strategy.UnknownLevelException;
+import java.time.Instant;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+/**
+ * Translates domain and request-parsing exceptions into clean HTTP 400 / 404 / 409 JSON bodies.
+ */
+@RestControllerAdvice
+<span class="fc" id="L20">public class GlobalExceptionHandler {</span>
+
+    /**
+     * Handles illegal moves, unknown levels, invalid maze definitions, and malformed JSON bodies.
+     *
+     * @param ex the thrown exception
+     * @return HTTP 400 Bad Request with structured {@link ApiErrorDto}
+     */
+    @ExceptionHandler({
+            IllegalMoveException.class,
+            UnknownLevelException.class,
+            InvalidMazeException.class,
+            IllegalArgumentException.class,
+            HttpMessageNotReadableException.class
+    })
+    public ResponseEntity&lt;ApiErrorDto&gt; handleBadRequest(Exception ex) {
+<span class="fc" id="L36">        return build(HttpStatus.BAD_REQUEST, ex.getMessage());</span>
+    }
+
+    /**
+     * Handles requests referencing an unknown game id or maze id.
+     *
+     * @param ex the thrown exception
+     * @return HTTP 404 Not Found with structured {@link ApiErrorDto}
+     */
+    @ExceptionHandler({GameNotFoundException.class, UnknownMazeException.class})
+    public ResponseEntity&lt;ApiErrorDto&gt; handleNotFound(RuntimeException ex) {
+<span class="fc" id="L47">        return build(HttpStatus.NOT_FOUND, ex.getMessage());</span>
+    }
+
+    /**
+     * Handles move attempts on a game that has already been won or lost.
+     *
+     * @param ex the thrown exception
+     * @return HTTP 409 Conflict with structured {@link ApiErrorDto}
+     */
+    @ExceptionHandler(GameOverException.class)
+    public ResponseEntity&lt;ApiErrorDto&gt; handleConflict(GameOverException ex) {
+<span class="fc" id="L58">        return build(HttpStatus.CONFLICT, ex.getMessage());</span>
+    }
+
+    private ResponseEntity&lt;ApiErrorDto&gt; build(HttpStatus status, String message) {
+<span class="fc" id="L62">        ApiErrorDto error = new ApiErrorDto(</span>
+<span class="fc" id="L63">                status.value(),</span>
+<span class="fc" id="L64">                status.getReasonPhrase(),</span>
+<span class="pc bpc" id="L65" title="1 of 2 branches missed.">                message != null ? message : status.getReasonPhrase(),</span>
+<span class="fc" id="L66">                Instant.now()</span>
+        );
+<span class="fc" id="L68">        return ResponseEntity.status(status).body(error);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

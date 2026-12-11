@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameDtoMapper.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.api</a> &gt; <span class="el_source">GameDtoMapper.java</span></div><h1>GameDtoMapper.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.api;
+
+import com.alexu.cse223.labyrinth.domain.events.GameEvent;
+import com.alexu.cse223.labyrinth.domain.events.HudProjector;
+import com.alexu.cse223.labyrinth.domain.model.CellType;
+import com.alexu.cse223.labyrinth.domain.model.GameState;
+import com.alexu.cse223.labyrinth.domain.model.GameStatus;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.repository.GameSession;
+import java.util.List;
+
+/**
+ * Translates internal domain objects into the API DTOs expected by the Angular front end.
+ *
+ * &lt;p&gt;Acts as a boundary adapter between domain conventions ({@code (x, y)}, {@code PLAYING},
+ * named levels) and client conventions ({@code {row, column}}, {@code IN_PROGRESS}).
+ */
+<span class="fc" id="L19">public class GameDtoMapper {</span>
+
+    /**
+     * Maps a {@link GameSession} and the events from the latest turn into a {@link GameStateDto}.
+     *
+     * @param session    the live game session
+     * @param turnEvents events emitted during the turn (may be empty)
+     * @return API response DTO
+     */
+    public GameStateDto toGameStateDto(GameSession session, List&lt;GameEvent&gt; turnEvents) {
+<span class="fc" id="L29">        GameState state = session.state();</span>
+<span class="fc" id="L30">        Maze maze = state.maze();</span>
+
+<span class="fc" id="L32">        CellType[][] cells = new CellType[maze.height()][maze.width()];</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        for (int row = 0; row &lt; maze.height(); row++) {</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">            for (int col = 0; col &lt; maze.width(); col++) {</span>
+<span class="fc" id="L35">                cells[row][col] = maze.typeAt(new Position(col, row));</span>
+            }
+        }
+
+<span class="fc" id="L39">        List&lt;PositionDto&gt; enemies = state.enemies().stream()</span>
+<span class="fc" id="L40">                .map(enemy -&gt; PositionDto.from(enemy.position()))</span>
+<span class="fc" id="L41">                .toList();</span>
+
+<span class="fc" id="L43">        List&lt;PositionDto&gt; gems = state.gems().stream()</span>
+<span class="fc" id="L44">                .map(PositionDto::from)</span>
+<span class="fc" id="L45">                .toList();</span>
+
+<span class="fc" id="L47">        List&lt;GameEventDto&gt; eventDtos = turnEvents.stream()</span>
+<span class="fc" id="L48">                .map(event -&gt; new GameEventDto(event.getClass().getSimpleName(), event.toString()))</span>
+<span class="fc" id="L49">                .toList();</span>
+
+<span class="fc" id="L51">        int score = state.hero().gemsCollected() * 10</span>
+<span class="pc bpc" id="L52" title="1 of 2 branches missed.">                + (state.status() == GameStatus.WON ? 100 : 0);</span>
+
+<span class="fc" id="L54">        long elapsedSeconds = session.elapsedSeconds();</span>
+
+<span class="fc" id="L56">        return new GameStateDto(</span>
+<span class="fc" id="L57">                session.id(),</span>
+<span class="fc" id="L58">                mapStatus(state.status()),</span>
+<span class="fc" id="L59">                score,</span>
+<span class="fc" id="L60">                elapsedSeconds,</span>
+<span class="fc" id="L61">                cells,</span>
+<span class="fc" id="L62">                PositionDto.from(state.hero().position()),</span>
+<span class="fc" id="L63">                enemies,</span>
+<span class="fc" id="L64">                gems,</span>
+<span class="fc" id="L65">                toHudDto(session.hudProjector()),</span>
+<span class="fc" id="L66">                eventDtos</span>
+        );
+    }
+
+    /**
+     * Maps a {@link HudProjector} observer into a {@link HudDto}.
+     *
+     * @param hud the event-driven HUD projector
+     * @return API HUD DTO
+     */
+    public HudDto toHudDto(HudProjector hud) {
+<span class="fc" id="L77">        return new HudDto(</span>
+<span class="fc" id="L78">                hud.lives(),</span>
+<span class="fc" id="L79">                PositionDto.from(hud.heroPosition()),</span>
+<span class="fc" id="L80">                hud.turnNumber(),</span>
+<span class="fc" id="L81">                hud.gemsCollected(),</span>
+<span class="fc" id="L82">                hud.levelId(),</span>
+<span class="fc" id="L83">                hud.compassBearingDegrees()</span>
+        );
+    }
+
+    private String mapStatus(GameStatus status) {
+<span class="pc bpc" id="L88" title="2 of 3 branches missed.">        return switch (status) {</span>
+<span class="fc" id="L89">            case PLAYING -&gt; &quot;IN_PROGRESS&quot;;</span>
+<span class="nc" id="L90">            case WON -&gt; &quot;WON&quot;;</span>
+<span class="nc" id="L91">            case LOST -&gt; &quot;LOST&quot;;</span>
+        };
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

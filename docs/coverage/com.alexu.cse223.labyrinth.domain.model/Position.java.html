@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Position.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.model</a> &gt; <span class="el_source">Position.java</span></div><h1>Position.java</h1><pre class="source lang-java linenums"><span class="fc" id="L1">package com.alexu.cse223.labyrinth.domain.model;</span>
+
+/**
+ * A cell on the maze grid. {@code x} is the column, {@code y} is the row,
+ * (0, 0) is the top-left cell, and {@code y} grows downwards.
+ *
+ * @param x the column
+ * @param y the row
+ */
+public record Position(int x, int y) {
+
+    /**
+     * Returns the cell {@code dx} columns and {@code dy} rows away.
+     * The result may be outside the maze; {@code Maze} treats that as a wall.
+     *
+     * @param dx columns to add (negative = left)
+     * @param dy rows to add (negative = up)
+     * @return a new position, this one is unchanged
+     */
+    public Position translate(int dx, int dy) {
+<span class="fc" id="L21">        return new Position(x + dx, y + dy);</span>
+    }
+
+    /**
+     * Steps between this cell and another, ignoring walls.
+     *
+     * @param other the other cell
+     * @return {@code |dx| + |dy|}
+     */
+    public int manhattanDistance(Position other) {
+<span class="fc" id="L31">        return Math.abs(x - other.x) + Math.abs(y - other.y);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
