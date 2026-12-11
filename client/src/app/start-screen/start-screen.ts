@@ -13,8 +13,8 @@ export class StartScreen {
   private gameStore = inject(GameStore);
   private router = inject(Router);
 
-  // Ask B for the real maze file names and put them here.
-  availableMazeNames = ['maze-1', 'maze-2'];
+
+ availableMazeNames = ['catacombs', 'serapeum', 'pharos'];
   availableLevels = [
     { levelNumber: 1, levelName: 'Easy' },
     { levelNumber: 2, levelName: 'Medium' },
@@ -22,7 +22,7 @@ export class StartScreen {
   ];
 
   playerName = '';
-  selectedMazeName = 'maze-1';
+selectedMazeName = 'catacombs';
   selectedLevelNumber = 1;
   errorMessage = signal('');
 
