@@ -21,10 +21,10 @@ class LegalMovesTest {
             "#####");
 
     @Test
-    void enemiesMayStandOnFloorEntranceAndExitOnly() {
-        assertTrue(LegalMoves.isEnterable(maze, new Position(2, 1)));
-        assertTrue(LegalMoves.isEnterable(maze, new Position(1, 1)));
-        assertTrue(LegalMoves.isEnterable(maze, new Position(3, 1)));
+    void enemiesMayStandOnFloorOnly() {
+        assertTrue(LegalMoves.isEnterable(maze, new Position(2, 1)));  // floor
+        assertFalse(LegalMoves.isEnterable(maze, new Position(1, 1))); // entrance is safe
+        assertFalse(LegalMoves.isEnterable(maze, new Position(3, 1))); // exit is safe
         assertFalse(LegalMoves.isEnterable(maze, new Position(1, 2))); // well
         assertFalse(LegalMoves.isEnterable(maze, new Position(2, 2))); // loophole
         assertFalse(LegalMoves.isEnterable(maze, new Position(0, 0))); // wall
@@ -33,7 +33,9 @@ class LegalMovesTest {
 
     @Test
     void neighboursComeInDirectionOrderAndSkipForbiddenCells() {
-        assertEquals(List.of(new Position(1, 1), new Position(3, 1)), LegalMoves.neighbours(maze, new Position(2, 1)));
+        // From the exit (3,1): DOWN is (3,2), then LEFT is (2,1). UP and RIGHT are walls.
+        assertEquals(List.of(new Position(3, 2), new Position(2, 1)),
+                LegalMoves.neighbours(maze, new Position(3, 1)));
         assertEquals(List.of(new Position(2, 1)), LegalMoves.neighbours(maze, new Position(1, 1)));
     }
 

@@ -10,8 +10,8 @@ import java.util.List;
 
 /**
  * Shared helpers for enemy strategies: which cells an enemy may stand on and which
- * neighbours it can step to. Keeping the rule "enemies never enter WALL, WELL or LOOPHOLE"
- * in one place means the three strategies cannot disagree about it.
+ * neighbours it can step to. Keeping the rule "enemies walk only on FLOOR" in one place
+ * means the three strategies cannot disagree about it.
  */
 public final class LegalMoves {
 
@@ -19,16 +19,17 @@ public final class LegalMoves {
     }
 
     /**
-     * Tells whether an enemy may stand on a cell. Enemies never enter WALL, WELL or LOOPHOLE
-     * cells; cells outside the grid count as WALL.
+     * Tells whether an enemy may stand on a cell. Enemies walk only on FLOOR cells.
+     * The ENTRANCE and EXIT are safe cells for the hero, and WALL, WELL and LOOPHOLE are
+     * never enterable; cells outside the grid count as WALL.
      *
      * @param maze     the maze to look in
      * @param position the cell to test
-     * @return true for FLOOR, ENTRANCE and EXIT cells, false otherwise
+     * @return true for FLOOR cells, false otherwise
      */
     public static boolean isEnterable(Maze maze, Position position) {
         CellType type = maze.typeAt(position);
-        return type != CellType.WALL && type != CellType.WELL && type != CellType.LOOPHOLE;
+        return type == CellType.FLOOR;
     }
 
     /**

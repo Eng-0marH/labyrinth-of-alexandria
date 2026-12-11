@@ -3,6 +3,7 @@ package com.alexu.cse223.labyrinth.domain.engine;
 import com.alexu.cse223.labyrinth.domain.events.*;
 import com.alexu.cse223.labyrinth.domain.model.*;
 import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
+import com.alexu.cse223.labyrinth.domain.strategy.LegalMoves;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -168,8 +169,7 @@ public class GameEngine {
     }
 
     private boolean isFreeEnemyCell(Enemy moving, Position target) {
-        CellType type = state.maze().typeAt(target);
-        if (type == CellType.WALL || type == CellType.WELL || type == CellType.LOOPHOLE) {
+        if (!LegalMoves.isEnterable(state.maze(), target)) {
             return false;
         }
         for (Enemy other : state.enemies()) {

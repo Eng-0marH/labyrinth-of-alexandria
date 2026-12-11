@@ -49,7 +49,7 @@ class LevelsOnShippedMazesTest {
             } catch (IllegalMoveException e) {
                 continue; // bumped into a wall: no turn was used
             }
-            List<Position> where = state.enemies().stream().map(Enemy::position).toList();
+            List<Position> where = state.enemies().stream().map(enemy -> enemy.position()).toList();
             trace.add(where.toString());
             if (checkRules) {
                 Set<Position> distinct = new HashSet<>(where);

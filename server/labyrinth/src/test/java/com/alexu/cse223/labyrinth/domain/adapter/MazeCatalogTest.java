@@ -16,7 +16,7 @@ class MazeCatalogTest {
 
     @Test
     void shipsAtLeastTwoMazesInRegistrationOrder() {
-        List<String> ids = catalog.list().stream().map(MazeCatalog.MazeInfo::id).toList();
+        List<String> ids = catalog.list().stream().map(info -> info.id()).toList();
         assertEquals(List.of("catacombs", "serapeum", "pharos"), ids);
         assertTrue(ids.size() >= 2);
         assertFalse(catalog.list().get(0).name().isBlank());

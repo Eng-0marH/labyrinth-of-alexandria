@@ -210,4 +210,21 @@ class GameEngineTest {
         engine(state(WIDE, first, second), intoOtherEnemy).move(Direction.DOWN);
         assertNotEquals(first.position(), second.position());
     }
+
+    @Test
+    void enemyCannotStepOntoTheEntrance() {
+        // The hero falls into the well and returns to the entrance; the enemy below tries to follow.
+        CellType[][] wellWithEnemy = {
+                {WALL, WALL, WALL, WALL},
+                {WALL, ENTRANCE, WELL, WALL},
+                {WALL, FLOOR, WALL, WALL},
+                {WALL, WALL, WALL, WALL}
+        };
+        Enemy enemy = new Enemy(new Position(1, 2));
+        GameState state = state(wellWithEnemy, enemy);
+        engine(state, CHASE).move(Direction.RIGHT);
+
+        assertEquals(2, state.hero().lives());              // only the well costs a life
+        assertEquals(new Position(1, 2), enemy.position()); // the enemy was stopped
+    }
 }
