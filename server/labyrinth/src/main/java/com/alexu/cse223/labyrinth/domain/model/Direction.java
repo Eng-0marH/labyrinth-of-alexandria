@@ -5,9 +5,13 @@ package com.alexu.cse223.labyrinth.domain.model;
  * Remember: y grows downwards, so UP means y - 1.
  */
 public enum Direction {
+    /** One row up: y - 1. */
     UP(0, -1),
+    /** One row down: y + 1. */
     DOWN(0, 1),
+    /** One column left: x - 1. */
     LEFT(-1, 0),
+    /** One column right: x + 1. */
     RIGHT(1, 0);
 
     private final int dx;

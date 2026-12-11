@@ -55,34 +55,74 @@ public class GameSession {
         this.startedAt = Instant.now();
     }
 
-    /** @return the unique game id */
+    /**
+     * Gives the unique id of this game. It is the {@code {id}} in every REST path.
+     *
+     * @return the game id
+     */
     public String id() { return id; }
 
-    /** @return the player's name */
+    /**
+     * Gives the display name of the player.
+     *
+     * @return the player's name, "Explorer" if none was sent
+     */
     public String playerName() { return playerName; }
 
-    /** @return the maze id used to create this game */
+    /**
+     * Gives the id of the maze this game was loaded from.
+     *
+     * @return the maze id, for example "catacombs"
+     */
     public String mazeId() { return mazeId; }
 
-    /** @return the difficulty level name */
+    /**
+     * Gives the difficulty level this game runs on.
+     *
+     * @return the registered level name, for example "HARD"
+     */
     public String levelId() { return levelId; }
 
-    /** @return the random seed used for this game */
+    /**
+     * Gives the seed that drives every random choice, so the game can be replayed.
+     *
+     * @return the random seed
+     */
     public long seed() { return seed; }
 
-    /** @return the mutable domain state */
+    /**
+     * Gives the live game state. The engine mutates it on every turn.
+     *
+     * @return the mutable domain state
+     */
     public GameState state() { return state; }
 
-    /** @return the game engine for this session */
+    /**
+     * Gives the engine that executes the turns of this game.
+     *
+     * @return the game engine
+     */
     public GameEngine engine() { return engine; }
 
-    /** @return the HUD observer attached to this session's engine */
+    /**
+     * Gives the HUD observer, which turns domain events into display data.
+     *
+     * @return the HUD projector attached to the engine
+     */
     public HudProjector hudProjector() { return hudProjector; }
 
-    /** @return the event log observer attached to this session's engine */
+    /**
+     * Gives the event log observer, which keeps the events of recent turns.
+     *
+     * @return the event log attached to the engine
+     */
     public GameEventLog eventLog() { return eventLog; }
 
-    /** @return the timestamp when this session started */
+    /**
+     * Gives the moment the session was created, used for the elapsed time.
+     *
+     * @return the start timestamp
+     */
     public Instant startedAt() { return startedAt; }
 
     /**
