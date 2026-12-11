@@ -15,9 +15,9 @@
 
   <label>
     Level
-    <select [(ngModel)]="selectedLevelNumber">
-      @for (level of availableLevels; track level.levelNumber) {
-        <option [ngValue]="level.levelNumber">{{ level.levelName }}</option>
+    <select [(ngModel)]="selectedLevel">
+      @for (level of availableLevels(); track level) {
+        <option [value]="level">{{ level }}</option>
       }
     </select>
   </label>

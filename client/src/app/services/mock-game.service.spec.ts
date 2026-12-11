@@ -8,7 +8,7 @@ describe('MockGameService', () => {
   beforeEach(() => {
     mockGameService = new MockGameService();
     mockGameService
-      .startGame({ playerName: 'Test', mazeName: 'maze-1', level: 1 })
+      .startGame({ playerName: 'Test', mazeName: 'maze-1', level: 'EASY' })
       .subscribe((state) => (latestGameState = state));
   });
 

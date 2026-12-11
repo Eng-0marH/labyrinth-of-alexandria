@@ -18,7 +18,7 @@ export interface HudInfo {
   heroPosition: Position;
   turnNumber: number;
   gemsCollected: number;
-  level: number;
+  levelName: string;
   compassBearingDegrees: number; // 0 = north, 90 = east, 180 = south, 270 = west
 }
 
@@ -38,5 +38,5 @@ export interface GameState {
 export interface StartGameRequest {
   playerName: string;
   mazeName: string;
-  level: number;
+  level: string;
 }

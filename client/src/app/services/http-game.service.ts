@@ -9,7 +9,12 @@ import { GameApi } from './game-api';
 @Injectable()
 export class HttpGameService extends GameApi {
   private httpClient = inject(HttpClient);
-  private serverGamesUrl = 'http://localhost:8080/api/games';
+  private serverApiUrl = 'http://localhost:8080/api';
+  private serverGamesUrl = `${this.serverApiUrl}/games`;
+
+  override listLevels(): Observable<string[]> {
+    return this.httpClient.get<string[]>(`${this.serverApiUrl}/levels`);
+  }
 
   override startGame(startGameRequest: StartGameRequest): Observable<GameState> {
     return this.httpClient.post<GameState>(this.serverGamesUrl, startGameRequest);

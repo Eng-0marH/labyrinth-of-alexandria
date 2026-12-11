@@ -33,7 +33,11 @@ const DIRECTION_TO_ROW_COLUMN_CHANGE: Record<Direction, Position> = {
 
 @Injectable()
 export class MockGameService extends GameApi {
-  private currentGameState: GameState = this.createFreshGameState(1);
+  private currentGameState: GameState = this.createFreshGameState('EASY');
+
+  override listLevels(): Observable<string[]> {
+    return of(['EASY', 'MEDIUM', 'HARD']);
+  }
 
   override startGame(startGameRequest: StartGameRequest): Observable<GameState> {
     this.currentGameState = this.createFreshGameState(startGameRequest.level);
@@ -41,7 +45,7 @@ export class MockGameService extends GameApi {
   }
 
   override restartGame(_gameId: string): Observable<GameState> {
-    this.currentGameState = this.createFreshGameState(this.currentGameState.hud.level);
+    this.currentGameState = this.createFreshGameState(this.currentGameState.hud.levelName);
     return of(this.currentGameState);
   }
 
@@ -83,7 +87,7 @@ export class MockGameService extends GameApi {
     return of(this.currentGameState);
   }
 
-  private createFreshGameState(level: number): GameState {
+  private createFreshGameState(levelName: string): GameState {
     const mazeCells: CellType[][] = MAZE_DRAWING.map((drawingRow) =>
       drawingRow.split('').map((letter) => LETTER_TO_CELL_TYPE[letter] ?? 'FLOOR'),
     );
@@ -101,7 +105,7 @@ export class MockGameService extends GameApi {
         heroPosition: startPosition,
         turnNumber: 0,
         gemsCollected: 0,
-        level,
+        levelName,
         compassBearingDegrees: this.calculateBearingToExit(mazeCells, startPosition),
       },
     };

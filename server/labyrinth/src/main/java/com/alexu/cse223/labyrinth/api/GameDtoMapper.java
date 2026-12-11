@@ -16,7 +16,7 @@ import java.util.List;
  * Translates internal domain objects into the API DTOs expected by the Angular front end.
  *
  * <p>Acts as a boundary adapter between domain conventions ({@code (x, y)}, {@code PLAYING},
- * named levels) and client conventions ({@code {row, column}}, {@code IN_PROGRESS}, numeric levels).
+ * named levels) and client conventions ({@code {row, column}}, {@code IN_PROGRESS}).
  */
 public class GameDtoMapper {
 
@@ -81,7 +81,6 @@ public class GameDtoMapper {
                 PositionDto.from(hud.heroPosition()),
                 hud.turnNumber(),
                 hud.gemsCollected(),
-                levelIdToNumber(hud.levelId()),
                 hud.levelId(),
                 hud.compassBearingDegrees()
         );
@@ -92,18 +91,6 @@ public class GameDtoMapper {
             case PLAYING -> "IN_PROGRESS";
             case WON -> "WON";
             case LOST -> "LOST";
-        };
-    }
-
-    private int levelIdToNumber(String levelId) {
-        if (levelId == null) {
-            return 1;
-        }
-        return switch (levelId.toUpperCase()) {
-            case "EASY" -> 1;
-            case "MEDIUM" -> 2;
-            case "HARD" -> 3;
-            default -> 4;
         };
     }
 }

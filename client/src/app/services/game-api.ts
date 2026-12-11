@@ -7,6 +7,7 @@ import { Direction, GameState, StartGameRequest } from '../models/game.models';
 //   - HttpGameService  (the real server)
 // The choice is made in one place: app.config.ts
 export abstract class GameApi {
+  abstract listLevels(): Observable<string[]>;
   abstract startGame(startGameRequest: StartGameRequest): Observable<GameState>;
   abstract moveHero(gameId: string, direction: Direction): Observable<GameState>;
   abstract restartGame(gameId: string): Observable<GameState>;

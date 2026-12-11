@@ -11,6 +11,10 @@ export class GameStore {
   // null means "no game started yet"
   readonly currentGameState = signal<GameState | null>(null);
 
+  listLevels(): Observable<string[]> {
+    return this.gameApi.listLevels();
+  }
+
   startGame(startGameRequest: StartGameRequest): Observable<GameState> {
     return this.gameApi.startGame(startGameRequest).pipe(tap((state) => this.currentGameState.set(state)));
   }

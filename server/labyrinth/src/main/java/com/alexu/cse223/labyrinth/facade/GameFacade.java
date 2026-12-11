@@ -90,6 +90,15 @@ public class GameFacade {
     }
 
     /**
+     * Lists all difficulty levels available to start a new game.
+     *
+     * @return the registered level names in registration order, for example [EASY, MEDIUM, HARD]
+     */
+    public List<String> listLevels() {
+        return levelRegistry.levels();
+    }
+
+    /**
      * Starts a new game session, wires the HUD and event-log observers, and saves it.
      *
      * @param playerName display name of the player (defaults to {@code "Explorer"} if blank)
