@@ -20,6 +20,7 @@ import com.alexu.cse223.labyrinth.domain.repository.GameSession;
 import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
 import com.alexu.cse223.labyrinth.domain.strategy.LevelProfile;
 import com.alexu.cse223.labyrinth.domain.strategy.LevelRegistry;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -147,6 +148,9 @@ public class GameFacade {
         }
         GameSession session = getGame(gameId);
         session.engine().move(direction);
+        if (session.state().isOver()) {
+            session.markEnded(Instant.now());
+        }
         return session;
     }
 

@@ -8,6 +8,7 @@
 
     <p class="score">Score: {{ state.score }}</p>
     <p>Turns: {{ state.hud.turnNumber }} · Gems: {{ state.hud.gemsCollected }}</p>
+    <p>Lives left: {{ state.hud.lives }} · Time: {{ state.elapsedSeconds }}s</p>
 
     <div class="buttons">
       <button (click)="playAgain()">Play again</button>

@@ -16,6 +16,8 @@ describe('Hud', () => {
       compassBearingDegrees: 90,
     });
     await fixture.whenStable();
+    fixture.componentRef.setInput('elapsedSeconds', 42);
+    await fixture.whenStable();
   });
 
   it('shows the values sent by the server', () => {
@@ -24,6 +26,7 @@ describe('Hud', () => {
     expect(hudText).toContain('Turn: 12');
     expect(hudText).toContain('Gems: 3');
     expect(hudText).toContain('Level: MEDIUM');
+    expect(hudText).toContain('Time: 42s');
   });
 
   it('rotates the compass arrow by the bearing from the server', () => {

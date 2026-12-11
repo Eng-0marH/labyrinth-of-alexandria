@@ -8,8 +8,6 @@ import com.alexu.cse223.labyrinth.domain.model.GameStatus;
 import com.alexu.cse223.labyrinth.domain.model.Maze;
 import com.alexu.cse223.labyrinth.domain.model.Position;
 import com.alexu.cse223.labyrinth.domain.repository.GameSession;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.List;
 
 /**
@@ -53,7 +51,7 @@ public class GameDtoMapper {
         int score = state.hero().gemsCollected() * 10
                 + (state.status() == GameStatus.WON ? 100 : 0);
 
-        long elapsedSeconds = Duration.between(session.startedAt(), Instant.now()).getSeconds();
+        long elapsedSeconds = session.elapsedSeconds();
 
         return new GameStateDto(
                 session.id(),

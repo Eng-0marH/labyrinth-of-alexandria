@@ -27,6 +27,7 @@ export interface GameState {
   gameId: string;
   status: GameStatus;
   score: number;
+  elapsedSeconds: number;
   mazeCells: CellType[][]; // mazeCells[row][column]
   heroPosition: Position;
   enemyPositions: Position[];
