@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { Direction, GameState, StartGameRequest } from '../models/game.models';
+import { Direction, GameState, MazeInfo, StartGameRequest } from '../models/game.models';
 import { GameApi } from './game-api';
 
 // Remembers the current game so all three screens can share it.
@@ -13,6 +13,10 @@ export class GameStore {
 
   listLevels(): Observable<string[]> {
     return this.gameApi.listLevels();
+  }
+
+  listMazes(): Observable<MazeInfo[]> {
+    return this.gameApi.listMazes();
   }
 
   startGame(startGameRequest: StartGameRequest): Observable<GameState> {

@@ -34,9 +34,15 @@ export interface GameState {
   hud: HudInfo;
 }
 
+// One entry from GET /api/mazes.
+export interface MazeInfo {
+  id: string;
+  name: string;
+}
+
 // What we send when the player presses "Start game".
 export interface StartGameRequest {
   playerName: string;
-  mazeName: string;
+  mazeId: string;
   level: string;
 }

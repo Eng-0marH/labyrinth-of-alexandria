@@ -6,9 +6,9 @@
 
   <label>
     Maze
-    <select [(ngModel)]="selectedMazeName">
-      @for (mazeName of availableMazeNames; track mazeName) {
-        <option [value]="mazeName">{{ mazeName }}</option>
+    <select [(ngModel)]="selectedMazeId">
+      @for (maze of availableMazes(); track maze.id) {
+        <option [value]="maze.id">{{ maze.name }}</option>
       }
     </select>
   </label>

@@ -1,16 +1,19 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Direction, GameState, StartGameRequest } from '../models/game.models';
+import { Direction, GameState, MazeInfo, StartGameRequest } from '../models/game.models';
 import { GameApi } from './game-api';
 
 // Talks to the real Spring Boot server.
-// The URLs below are my guess: compare them with the endpoints in C's README.
 @Injectable()
 export class HttpGameService extends GameApi {
   private httpClient = inject(HttpClient);
   private serverApiUrl = 'http://localhost:8080/api';
   private serverGamesUrl = `${this.serverApiUrl}/games`;
+
+  override listMazes(): Observable<MazeInfo[]> {
+    return this.httpClient.get<MazeInfo[]>(`${this.serverApiUrl}/mazes`);
+  }
 
   override listLevels(): Observable<string[]> {
     return this.httpClient.get<string[]>(`${this.serverApiUrl}/levels`);

@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { MazeInfo } from '../models/game.models';
 import { GameStore } from '../services/game-store';
 
 @Component({
@@ -13,17 +14,31 @@ export class StartScreen implements OnInit {
   private gameStore = inject(GameStore);
   private router = inject(Router);
 
-  // Ask B for the real maze file names and put them here.
-  availableMazeNames = ['maze-1', 'maze-2'];
-  // The server is the only place that knows which levels exist.
+  // The server is the only place that knows which mazes and levels exist.
+  availableMazes = signal<MazeInfo[]>([]);
   availableLevels = signal<string[]>([]);
 
   playerName = '';
-  selectedMazeName = 'maze-1';
+  selectedMazeId = '';
   selectedLevel = '';
   errorMessage = signal('');
 
   ngOnInit() {
+    this.loadMazes();
+    this.loadLevels();
+  }
+
+  private loadMazes() {
+    this.gameStore.listMazes().subscribe({
+      next: (mazes) => {
+        this.availableMazes.set(mazes);
+        this.selectedMazeId = mazes[0]?.id ?? '';
+      },
+      error: () => this.errorMessage.set('Could not load the mazes. Is the server running?'),
+    });
+  }
+
+  private loadLevels() {
     this.gameStore.listLevels().subscribe({
       next: (levels) => {
         this.availableLevels.set(levels);
@@ -43,7 +58,7 @@ export class StartScreen implements OnInit {
     this.gameStore
       .startGame({
         playerName: this.playerName.trim(),
-        mazeName: this.selectedMazeName,
+        mazeId: this.selectedMazeId,
         level: this.selectedLevel,
       })
       .subscribe({
