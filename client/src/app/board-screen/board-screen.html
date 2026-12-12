@@ -3,7 +3,7 @@
     <div class="maze" [style.grid-template-columns]="'repeat(' + numberOfColumns() + ', 44px)'">
       @for (rowOfCells of state.mazeCells; track $index; let rowIndex = $index) {
         @for (cellType of rowOfCells; track $index; let columnIndex = $index) {
-          <div [class]="'square square-' + cellType.toLowerCase()">
+          <div [class]="squareClasses(state, rowIndex, columnIndex, cellType)">
             {{ getSquareSymbol(state, rowIndex, columnIndex) }}
           </div>
         }
@@ -12,6 +12,16 @@
 
     <app-hud [hudInfo]="state.hud" [elapsedSeconds]="state.elapsedSeconds" />
   </section>
+
+  <p class="legend">
+    <span>🧙 hero</span>
+    <span>👹 guardian</span>
+    <span>💎 gem</span>
+    <span>🏁 entrance</span>
+    <span>🚪 exit</span>
+    <span>🕳️ well</span>
+    <span>🌀 loophole</span>
+  </p>
 
   <p class="help-text">Use the arrow keys to move.</p>
   @if (errorMessage() !== '') {
