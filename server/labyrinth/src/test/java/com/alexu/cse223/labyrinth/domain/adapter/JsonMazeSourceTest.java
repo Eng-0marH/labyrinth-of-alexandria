@@ -119,8 +119,8 @@ class JsonMazeSourceTest {
 
     @Test
     void loadsTheShippedJsonMazes() {
-        assertEquals(15, JsonMazeSource.fromResource("mazes/catacombs.json").load().width());
-        assertEquals(10, JsonMazeSource.fromResource("mazes/pharos.json").load().height());
+        assertEquals(27, JsonMazeSource.fromResource("mazes/catacombs.json").load().width());
+        assertEquals(25, JsonMazeSource.fromResource("mazes/pharos.json").load().height());
     }
 
     @Test

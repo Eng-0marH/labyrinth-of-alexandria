@@ -6,18 +6,18 @@
 
   <label>
     Maze
-    <select [(ngModel)]="selectedMazeName">
-      @for (mazeName of availableMazeNames; track mazeName) {
-        <option [value]="mazeName">{{ mazeName }}</option>
+    <select [(ngModel)]="selectedMazeId">
+      @for (maze of availableMazes(); track maze.id) {
+        <option [value]="maze.id">{{ maze.name }}</option>
       }
     </select>
   </label>
 
   <label>
     Level
-    <select [(ngModel)]="selectedLevelNumber">
-      @for (level of availableLevels; track level.levelNumber) {
-        <option [ngValue]="level.levelNumber">{{ level.levelName }}</option>
+    <select [(ngModel)]="selectedLevel">
+      @for (level of availableLevels(); track level) {
+        <option [value]="level">{{ level }}</option>
       }
     </select>
   </label>

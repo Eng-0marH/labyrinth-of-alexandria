@@ -106,8 +106,8 @@ class LegacyTextMazeAdapterTest {
     @Test
     void loadsTheShippedSerapeum() {
         Maze maze = LegacyTextMazeAdapter.fromResource("mazes/serapeum.txt").load();
-        assertEquals(16, maze.width());
-        assertEquals(12, maze.height());
+        assertEquals(33, maze.width());
+        assertEquals(15, maze.height());
     }
 
     @Test

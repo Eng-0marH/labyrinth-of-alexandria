@@ -12,9 +12,11 @@ describe('Hud', () => {
       heroPosition: { row: 4, column: 7 },
       turnNumber: 12,
       gemsCollected: 3,
-      level: 2,
+      levelName: 'MEDIUM',
       compassBearingDegrees: 90,
     });
+    await fixture.whenStable();
+    fixture.componentRef.setInput('elapsedSeconds', 42);
     await fixture.whenStable();
   });
 
@@ -23,6 +25,8 @@ describe('Hud', () => {
     expect(hudText).toContain('Lives: 2');
     expect(hudText).toContain('Turn: 12');
     expect(hudText).toContain('Gems: 3');
+    expect(hudText).toContain('Level: MEDIUM');
+    expect(hudText).toContain('Time: 42s');
   });
 
   it('rotates the compass arrow by the bearing from the server', () => {

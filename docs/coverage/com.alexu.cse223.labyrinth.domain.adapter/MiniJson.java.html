@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MiniJson.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.adapter</a> &gt; <span class="el_source">MiniJson.java</span></div><h1>MiniJson.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.adapter;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * A very small JSON reader, just enough for maze files, so the domain needs no JSON library.
+ * Objects become {@code Map&lt;String, Object&gt;}, arrays {@code List&lt;Object&gt;}, strings {@code String},
+ * numbers {@code Double}, booleans {@code Boolean}, null {@code null}.
+ */
+final class MiniJson {
+
+    private final String text;
+    private int pos;
+
+<span class="fc" id="L18">    private MiniJson(String text) {</span>
+<span class="fc" id="L19">        this.text = text;</span>
+<span class="fc" id="L20">    }</span>
+
+    /**
+     * Parses one JSON document.
+     *
+     * @param json the JSON text
+     * @return the parsed value
+     * @throws IllegalArgumentException if the text is not valid JSON
+     */
+    static Object parse(String json) {
+<span class="fc" id="L30">        MiniJson parser = new MiniJson(json);</span>
+<span class="fc" id="L31">        parser.skipSpaces();</span>
+<span class="fc" id="L32">        Object value = parser.value();</span>
+<span class="fc" id="L33">        parser.skipSpaces();</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (parser.pos != json.length()) {</span>
+<span class="fc" id="L35">            throw parser.error(&quot;unexpected text after the JSON value&quot;);</span>
+        }
+<span class="fc" id="L37">        return value;</span>
+    }
+
+    private Object value() {
+<span class="fc bfc" id="L41" title="All 2 branches covered.">        if (pos &gt;= text.length()) {</span>
+<span class="fc" id="L42">            throw error(&quot;unexpected end of input&quot;);</span>
+        }
+<span class="fc" id="L44">        char c = text.charAt(pos);</span>
+<span class="fc bfc" id="L45" title="All 7 branches covered.">        return switch (c) {</span>
+<span class="fc" id="L46">            case '{' -&gt; object();</span>
+<span class="fc" id="L47">            case '[' -&gt; array();</span>
+<span class="fc" id="L48">            case '&quot;' -&gt; string();</span>
+<span class="fc" id="L49">            case 't' -&gt; literal(&quot;true&quot;, Boolean.TRUE);</span>
+<span class="fc" id="L50">            case 'f' -&gt; literal(&quot;false&quot;, Boolean.FALSE);</span>
+<span class="fc" id="L51">            case 'n' -&gt; literal(&quot;null&quot;, null);</span>
+<span class="fc" id="L52">            default -&gt; number();</span>
+        };
+    }
+
+    private Map&lt;String, Object&gt; object() {
+<span class="fc" id="L57">        Map&lt;String, Object&gt; map = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L58">        pos++; // {</span>
+<span class="fc" id="L59">        skipSpaces();</span>
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (peek() == '}') {</span>
+<span class="fc" id="L61">            pos++;</span>
+<span class="fc" id="L62">            return map;</span>
+        }
+        while (true) {
+<span class="fc" id="L65">            skipSpaces();</span>
+<span class="fc bfc" id="L66" title="All 2 branches covered.">            if (peek() != '&quot;') {</span>
+<span class="fc" id="L67">                throw error(&quot;expected a quoted key&quot;);</span>
+            }
+<span class="fc" id="L69">            String key = string();</span>
+<span class="fc" id="L70">            skipSpaces();</span>
+<span class="fc" id="L71">            expect(':');</span>
+<span class="fc" id="L72">            skipSpaces();</span>
+<span class="fc" id="L73">            map.put(key, value());</span>
+<span class="fc" id="L74">            skipSpaces();</span>
+<span class="fc bfc" id="L75" title="All 2 branches covered.">            if (peek() == ',') {</span>
+<span class="fc" id="L76">                pos++;</span>
+<span class="fc" id="L77">            } else {</span>
+<span class="fc" id="L78">                expect('}');</span>
+<span class="fc" id="L79">                return map;</span>
+            }
+        }
+    }
+
+    private List&lt;Object&gt; array() {
+<span class="fc" id="L85">        List&lt;Object&gt; list = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L86">        pos++; // [</span>
+<span class="fc" id="L87">        skipSpaces();</span>
+<span class="fc bfc" id="L88" title="All 2 branches covered.">        if (peek() == ']') {</span>
+<span class="fc" id="L89">            pos++;</span>
+<span class="fc" id="L90">            return list;</span>
+        }
+        while (true) {
+<span class="fc" id="L93">            skipSpaces();</span>
+<span class="fc" id="L94">            list.add(value());</span>
+<span class="fc" id="L95">            skipSpaces();</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">            if (peek() == ',') {</span>
+<span class="fc" id="L97">                pos++;</span>
+<span class="fc" id="L98">            } else {</span>
+<span class="fc" id="L99">                expect(']');</span>
+<span class="fc" id="L100">                return list;</span>
+            }
+        }
+    }
+
+    private String string() {
+<span class="fc" id="L106">        StringBuilder sb = new StringBuilder();</span>
+<span class="fc" id="L107">        pos++; // opening quote</span>
+<span class="fc bfc" id="L108" title="All 2 branches covered.">        while (pos &lt; text.length()) {</span>
+<span class="fc" id="L109">            char c = text.charAt(pos++);</span>
+<span class="fc bfc" id="L110" title="All 2 branches covered.">            if (c == '&quot;') {</span>
+<span class="fc" id="L111">                return sb.toString();</span>
+            }
+<span class="fc bfc" id="L113" title="All 2 branches covered.">            if (c != '\\') {</span>
+<span class="fc" id="L114">                sb.append(c);</span>
+<span class="fc" id="L115">                continue;</span>
+            }
+<span class="fc bfc" id="L117" title="All 2 branches covered.">            if (pos &gt;= text.length()) {</span>
+<span class="fc" id="L118">                break;</span>
+            }
+<span class="fc" id="L120">            char escaped = text.charAt(pos++);</span>
+<span class="fc bfc" id="L121" title="All 8 branches covered.">            switch (escaped) {</span>
+<span class="fc" id="L122">                case '&quot;', '\\', '/' -&gt; sb.append(escaped);</span>
+<span class="fc" id="L123">                case 'n' -&gt; sb.append('\n');</span>
+<span class="fc" id="L124">                case 't' -&gt; sb.append('\t');</span>
+<span class="fc" id="L125">                case 'r' -&gt; sb.append('\r');</span>
+<span class="fc" id="L126">                case 'b' -&gt; sb.append('\b');</span>
+<span class="fc" id="L127">                case 'f' -&gt; sb.append('\f');</span>
+                case 'u' -&gt; {
+<span class="fc bfc" id="L129" title="All 2 branches covered.">                    if (pos + 4 &gt; text.length()) {</span>
+<span class="fc" id="L130">                        throw error(&quot;incomplete \\u escape&quot;);</span>
+                    }
+                    try {
+<span class="fc" id="L133">                        sb.append((char) Integer.parseInt(text.substring(pos, pos + 4), 16));</span>
+<span class="fc" id="L134">                    } catch (NumberFormatException e) {</span>
+<span class="fc" id="L135">                        throw error(&quot;bad \\u escape&quot;);</span>
+                    }
+<span class="fc" id="L137">                    pos += 4;</span>
+                }
+<span class="fc" id="L139">                default -&gt; throw error(&quot;unknown escape \\&quot; + escaped);</span>
+            }
+        }
+<span class="fc" id="L142">        throw error(&quot;unterminated string&quot;);</span>
+    }
+
+    private Object literal(String word, Object value) {
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        if (!text.startsWith(word, pos)) {</span>
+<span class="fc" id="L147">            throw error(&quot;unexpected character '&quot; + text.charAt(pos) + &quot;'&quot;);</span>
+        }
+<span class="fc" id="L149">        pos += word.length();</span>
+<span class="fc" id="L150">        return value;</span>
+    }
+
+    private Double number() {
+<span class="fc" id="L154">        int start = pos;</span>
+<span class="fc bfc" id="L155" title="All 4 branches covered.">        while (pos &lt; text.length() &amp;&amp; &quot;+-0123456789.eE&quot;.indexOf(text.charAt(pos)) &gt;= 0) {</span>
+<span class="fc" id="L156">            pos++;</span>
+        }
+<span class="fc bfc" id="L158" title="All 2 branches covered.">        if (start == pos) {</span>
+<span class="fc" id="L159">            throw error(&quot;unexpected character '&quot; + text.charAt(pos) + &quot;'&quot;);</span>
+        }
+        try {
+<span class="fc" id="L162">            return Double.valueOf(text.substring(start, pos));</span>
+<span class="fc" id="L163">        } catch (NumberFormatException e) {</span>
+<span class="fc" id="L164">            pos = start;</span>
+<span class="fc" id="L165">            throw error(&quot;bad number&quot;);</span>
+        }
+    }
+
+    private char peek() {
+<span class="fc bfc" id="L170" title="All 2 branches covered.">        if (pos &gt;= text.length()) {</span>
+<span class="fc" id="L171">            throw error(&quot;unexpected end of input&quot;);</span>
+        }
+<span class="fc" id="L173">        return text.charAt(pos);</span>
+    }
+
+    private void expect(char c) {
+<span class="fc bfc" id="L177" title="All 2 branches covered.">        if (peek() != c) {</span>
+<span class="fc" id="L178">            throw error(&quot;expected '&quot; + c + &quot;' but found '&quot; + text.charAt(pos) + &quot;'&quot;);</span>
+        }
+<span class="fc" id="L180">        pos++;</span>
+<span class="fc" id="L181">    }</span>
+
+    private void skipSpaces() {
+<span class="fc bfc" id="L184" title="All 4 branches covered.">        while (pos &lt; text.length() &amp;&amp; Character.isWhitespace(text.charAt(pos))) {</span>
+<span class="fc" id="L185">            pos++;</span>
+        }
+<span class="fc" id="L187">    }</span>
+
+    private IllegalArgumentException error(String message) {
+<span class="fc" id="L190">        return new IllegalArgumentException(&quot;Invalid JSON at position &quot; + pos + &quot;: &quot; + message);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

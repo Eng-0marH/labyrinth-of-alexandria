@@ -9,6 +9,7 @@ import com.alexu.cse223.labyrinth.domain.creation.GuardianEnemyFactory;
 import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
 import com.alexu.cse223.labyrinth.domain.engine.GemSpawner;
 import com.alexu.cse223.labyrinth.domain.engine.IllegalMoveException;
+import com.alexu.cse223.labyrinth.domain.model.CellType;
 import com.alexu.cse223.labyrinth.domain.model.Direction;
 import com.alexu.cse223.labyrinth.domain.model.Enemy;
 import com.alexu.cse223.labyrinth.domain.model.GameState;
@@ -91,9 +92,10 @@ class LevelsOnShippedMazesTest {
         assertTrue(averageGap("HARD") < averageGap("EASY"));
     }
 
-    /** Mean Manhattan distance between enemies and the hero while she paces in the corridor. */
+    /** Mean Manhattan distance between enemies and the hero while she paces near the entrance. */
     private double averageGap(String level) {
         Maze maze = catalog.load("pharos");
+        Position home = maze.entrance();
         double total = 0;
         int samples = 0;
         for (long seed = 1; seed <= 10; seed++) {
@@ -103,8 +105,8 @@ class LevelsOnShippedMazesTest {
             GameState state = new GameState(maze, enemies);
             GameEngine engine = new GameEngine(state, profile.newStrategy(), new GemSpawner(0, 0, random), random);
             for (int turn = 0; turn < 12 && !state.isOver(); turn++) {
-                // pace along row 1; after a lost life she is back on the entrance at x = 1
-                engine.move(state.hero().position().x() <= 1 ? Direction.RIGHT : Direction.LEFT);
+                // step out of the entrance, then back, so she stays in the same area
+                engine.move(towardHome(maze, state.hero().position(), home));
                 Position hero = state.hero().position();
                 for (Enemy enemy : state.enemies()) {
                     total += enemy.position().manhattanDistance(hero);
@@ -113,5 +115,26 @@ class LevelsOnShippedMazesTest {
             }
         }
         return total / samples;
+    }
+
+    /** A legal direction that brings the hero closer to the entrance (or any legal one if none). */
+    private Direction towardHome(Maze maze, Position from, Position home) {
+        Direction best = null;
+        int bestDistance = Integer.MAX_VALUE;
+        for (Direction direction : Direction.values()) {
+            Position next = direction.move(from);
+            if (maze.typeAt(next) == CellType.WALL) {
+                continue;
+            }
+            int distance = next.manhattanDistance(home);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = direction;
+            }
+        }
+        if (best == null) {
+            throw new IllegalStateException("No legal move from " + from);
+        }
+        return best;
     }
 }

@@ -9,4 +9,5 @@ import { HudInfo } from '../models/game.models';
 })
 export class Hud {
   hudInfo = input.required<HudInfo>();
+  elapsedSeconds = input(0);
 }

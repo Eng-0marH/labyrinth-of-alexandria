@@ -49,6 +49,16 @@ public class GameController {
     }
 
     /**
+     * Lists all difficulty levels available to play.
+     *
+     * @return the level names, for example ["EASY", "MEDIUM", "HARD"]
+     */
+    @GetMapping("/levels")
+    public List<String> listLevels() {
+        return facade.listLevels();
+    }
+
+    /**
      * Starts a new game session.
      *
      * @param request player name, maze id/name, difficulty level, and optional seed

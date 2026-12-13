@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameEngine.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.engine</a> &gt; <span class="el_source">GameEngine.java</span></div><h1>GameEngine.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.engine;
+
+import com.alexu.cse223.labyrinth.domain.events.*;
+import com.alexu.cse223.labyrinth.domain.model.*;
+import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
+import com.alexu.cse223.labyrinth.domain.strategy.LegalMoves;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The turn loop and the rules of one game.
+ *
+ * &lt;p&gt;One turn is: the hero moves one cell, the effects of the new cell are applied,
+ * every enemy moves one cell according to its strategy, collisions are checked again,
+ * a gem may appear, and listeners are told what happened through domain events.
+ *
+ * &lt;p&gt;The engine never knows about the HUD, HTTP or Angular. It only publishes
+ * {@link GameEvent}s to registered {@link GameEventListener}s.
+ *
+ * &lt;p&gt;All randomness comes from the injected {@link RandomSource}; the engine never
+ * calls {@code Math.random()}.
+ */
+public class GameEngine {
+
+    private final GameState state;
+    private final EnemyMovementStrategy enemyStrategy;
+    private final GemSpawner gemSpawner;
+    private final RandomSource random;
+<span class="fc" id="L29">    private final List&lt;GameEventListener&gt; listeners = new ArrayList&lt;&gt;();</span>
+
+    /**
+     * Creates an engine for one game.
+     *
+     * &lt;p&gt;For a replayable game, {@code random} must be the same instance that
+     * {@code gemSpawner} uses, and it should be a {@code SeededRandomSource}.
+     *
+     * @param state         the game this engine plays and mutates
+     * @param enemyStrategy how enemies choose their next cell
+     * @param gemSpawner    decides whether a gem appears after a turn
+     * @param random        the source of randomness used for enemy movement
+     */
+<span class="fc" id="L42">    public GameEngine(GameState state, EnemyMovementStrategy enemyStrategy,</span>
+                      GemSpawner gemSpawner, RandomSource random) {
+<span class="fc" id="L44">        this.state = state;</span>
+<span class="fc" id="L45">        this.enemyStrategy = enemyStrategy;</span>
+<span class="fc" id="L46">        this.gemSpawner = gemSpawner;</span>
+<span class="fc" id="L47">        this.random = random;</span>
+<span class="fc" id="L48">    }</span>
+
+    /**
+     * Registers what happens in this game,
+     * for example the HUD projector or an event log.
+     *
+     * @param listener the listener to add
+     */
+    public void addListener(GameEventListener listener) {
+<span class="fc" id="L57">        listeners.add(listener);</span>
+<span class="fc" id="L58">    }</span>
+
+    /**
+     * Plays one turn: the hero moves, cell effects apply, enemies move, collisions
+     * are checked, a gem may spawn, and the turn is counted.
+     *
+     * &lt;p&gt;A move into a wall or off the grid is rejected and does not consume a turn.
+     * A move on a finished game is rejected as well.
+     *
+     * @param direction where the hero tries to go
+     * @throws IllegalMoveException if the target is a wall or outside the maze
+     * @throws GameOverException    if the game has already been won or lost
+     */
+    public void move(Direction direction) {
+<span class="fc bfc" id="L72" title="All 2 branches covered.">        if (state.isOver()) {</span>
+<span class="fc" id="L73">            throw new GameOverException(&quot;The game is already over (&quot; + state.status() + &quot;); no more moves are accepted&quot;);</span>
+        }
+<span class="fc" id="L75">        Position from = hero().position();</span>
+<span class="fc" id="L76">        Position to = direction.move(from);</span>
+<span class="fc bfc" id="L77" title="All 2 branches covered.">        if (state.maze().typeAt(to) == CellType.WALL) {</span>
+<span class="fc" id="L78">            throw new IllegalMoveException(&quot;Cannot move &quot; + direction + &quot; from &quot; + from + &quot;: &quot; + to + &quot; is a wall or outside the maze&quot;);</span>
+        }
+
+<span class="fc" id="L81">        state.nextTurn();</span>
+<span class="fc" id="L82">        hero().moveTo(to);</span>
+<span class="fc" id="L83">        publish(new HeroMoved(from, to));</span>
+
+<span class="fc" id="L85">        applyCellEffects();</span>
+<span class="fc bfc" id="L86" title="All 2 branches covered.">        if (state.isOver()) {</span>
+<span class="fc" id="L87">            return;</span>
+        }
+
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        if (enemyReachedHero()) {</span>
+<span class="fc" id="L91">            loseLifeAndReturnToEntrance();</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (state.isOver()) {</span>
+<span class="fc" id="L93">                return;</span>
+            }
+        }
+
+<span class="fc" id="L97">        moveEnemies();</span>
+<span class="fc bfc" id="L98" title="All 2 branches covered.">        if (enemyReachedHero()) {</span>
+<span class="fc" id="L99">            loseLifeAndReturnToEntrance();</span>
+<span class="fc bfc" id="L100" title="All 2 branches covered.">            if (state.isOver()) {</span>
+<span class="fc" id="L101">                return;</span>
+            }
+        }
+
+<span class="fc" id="L105">        gemSpawner.spawn(state);</span>
+<span class="fc" id="L106">    }</span>
+
+    /**
+     * Applies what the cell under the hero does: win on the exit, lose a life in a well,
+     * teleport through a loophole, pick up a gem.
+     */
+    private void applyCellEffects() {
+<span class="fc" id="L113">        Position position = hero().position();</span>
+<span class="fc" id="L114">        CellType type = state.maze().typeAt(position);</span>
+<span class="fc bfc" id="L115" title="All 4 branches covered.">        switch (type) {</span>
+            case EXIT -&gt; {
+<span class="fc" id="L117">                endGame(GameStatus.WON);</span>
+<span class="fc" id="L118">                return;</span>
+            }
+            case WELL -&gt; {
+<span class="fc" id="L121">                loseLifeAndReturnToEntrance();</span>
+<span class="fc" id="L122">                return;</span>
+            }
+<span class="fc" id="L124">            case LOOPHOLE -&gt; teleport(position);</span>
+            default -&gt; {
+                // FLOOR, ENTRANCE and WALL need no effect. The hero can never be on a WALL.
+            }
+        }
+<span class="fc" id="L129">        collectGemAt(hero().position());</span>
+<span class="fc" id="L130">    }</span>
+
+    private void teleport(Position from) {
+<span class="fc" id="L133">        Position partner = state.maze().partnerOf(from);</span>
+<span class="pc bpc" id="L134" title="1 of 2 branches missed.">        if (partner == null) {</span>
+<span class="nc" id="L135">            return; // invalid maze; the validator pairs loopholes</span>
+        }
+<span class="fc" id="L137">        hero().moveTo(partner);</span>
+<span class="fc" id="L138">        publish(new TeleportedThroughLoophole(from, partner));</span>
+<span class="fc" id="L139">    }</span>
+
+    private void collectGemAt(Position position) {
+<span class="fc bfc" id="L142" title="All 2 branches covered.">        if (state.gems().remove(position)) {</span>
+<span class="fc" id="L143">            hero().collectGem();</span>
+<span class="fc" id="L144">            publish(new GemCollected(position, hero().lives()));</span>
+        }
+<span class="fc" id="L146">    }</span>
+
+    private void loseLifeAndReturnToEntrance() {
+<span class="fc" id="L149">        hero().loseLife();</span>
+<span class="fc" id="L150">        hero().moveTo(state.maze().entrance());</span>
+<span class="fc" id="L151">        publish(new LifeLost(hero().lives()));</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">        if (hero().lives() &lt;= 0) {</span>
+<span class="fc" id="L153">            endGame(GameStatus.LOST);</span>
+        }
+<span class="fc" id="L155">    }</span>
+
+    /**
+     * Moves every enemy once, in list order. An illegal answer from the strategy
+     * (wall, well, loophole, or a cell taken by another enemy) means the enemy stays.
+     */
+    private void moveEnemies() {
+<span class="fc" id="L162">        Maze maze = state.maze();</span>
+<span class="fc bfc" id="L163" title="All 2 branches covered.">        for (Enemy enemy : state.enemies()) {</span>
+<span class="fc" id="L164">            Position target = enemyStrategy.nextMove(enemy, maze, hero().position(), random);</span>
+<span class="fc bfc" id="L165" title="All 2 branches covered.">            if (isFreeEnemyCell(enemy, target)) {</span>
+<span class="fc" id="L166">                enemy.moveTo(target);</span>
+            }
+        }
+<span class="fc" id="L169">    }</span>
+
+    private boolean isFreeEnemyCell(Enemy moving, Position target) {
+<span class="fc bfc" id="L172" title="All 2 branches covered.">        if (!LegalMoves.isEnterable(state.maze(), target)) {</span>
+<span class="fc" id="L173">            return false;</span>
+        }
+<span class="fc bfc" id="L175" title="All 2 branches covered.">        for (Enemy other : state.enemies()) {</span>
+<span class="fc bfc" id="L176" title="All 4 branches covered.">            if (other != moving &amp;&amp; other.position().equals(target)) {</span>
+<span class="fc" id="L177">                return false;</span>
+            }
+        }
+<span class="fc" id="L180">        return true;</span>
+    }
+
+    private boolean enemyReachedHero() {
+<span class="fc" id="L184">        Position heroPosition = hero().position();</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">        for (Enemy enemy : state.enemies()) {</span>
+<span class="fc bfc" id="L186" title="All 2 branches covered.">            if (enemy.position().equals(heroPosition)) {</span>
+<span class="fc" id="L187">                return true;</span>
+            }
+        }
+<span class="fc" id="L190">        return false;</span>
+    }
+
+    private void endGame(GameStatus status) {
+<span class="fc" id="L194">        state.setStatus(status);</span>
+<span class="fc" id="L195">        publish(new GameEnded(status));</span>
+<span class="fc" id="L196">    }</span>
+
+    private void publish(GameEvent event) {
+<span class="fc bfc" id="L199" title="All 2 branches covered.">        for (GameEventListener listener : listeners) {</span>
+<span class="fc" id="L200">            listener.onEvent(event);</span>
+        }
+<span class="fc" id="L202">    }</span>
+
+    private Hero hero() {
+<span class="fc" id="L205">        return state.hero();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

@@ -22,24 +22,63 @@
   width: 44px;
   height: 44px;
   font-size: 1.5rem;
+  border-radius: 4px;
 }
 
 .square-wall {
   background: #24505f;
 }
 
-.square-floor,
-.square-well,
-.square-loophole {
+.square-floor {
   background: var(--limestone);
 }
 
 .square-entrance {
-  background: #cfc7ae;
+  background: #2e8b57;
+  box-shadow: inset 0 0 0 2px #1f5c3a;
 }
 
 .square-exit {
   background: var(--gold);
+  box-shadow: inset 0 0 0 2px #8a6d00;
+  font-size: 1.6rem;
+}
+
+.square-well {
+  background: #1c1c1c;
+}
+
+.square-loophole {
+  background: #7d5ba6;
+}
+
+/* What stands on a cell gets its own ring, so it never blends into the terrain. */
+.has-hero {
+  box-shadow: 0 0 0 3px #ffffff, 0 0 14px 4px rgba(0, 0, 0, 0.7);
+  border-radius: 6px;
+  font-size: 1.8rem;
+  z-index: 2;
+}
+
+.has-enemy {
+  box-shadow: inset 0 0 0 3px #c0392b;
+}
+
+.has-gem {
+  box-shadow: inset 0 0 0 3px #2ecc71;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+  margin-top: 12px;
+  font-size: 0.95rem;
+}
+
+.legend span {
+  white-space: nowrap;
 }
 
 .help-text {

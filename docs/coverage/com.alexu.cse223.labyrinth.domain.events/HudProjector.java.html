@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HudProjector.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.events</a> &gt; <span class="el_source">HudProjector.java</span></div><h1>HudProjector.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.events;
+
+import com.alexu.cse223.labyrinth.domain.model.Hero;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import java.util.List;
+
+/**
+ * Observer that maintains the current HUD state purely from domain events published
+ * by {@link com.alexu.cse223.labyrinth.domain.engine.GameEngine}.
+ *
+ * &lt;p&gt;The engine never references this class directly; it only notifies registered
+ * {@link GameEventListener}s.
+ */
+public class HudProjector implements GameEventListener {
+
+    private final Position entrance;
+    private final List&lt;Position&gt; exits;
+    private final String levelId;
+
+    private int lives;
+    private Position heroPosition;
+    private int turnNumber;
+    private int gemsCollected;
+    private double compassBearingDegrees;
+
+    /**
+     * Creates a HUD projector initialized to the starting state of a game.
+     *
+     * @param maze    the maze being played (used for entrance and exit coordinates)
+     * @param levelId the difficulty level name (e.g. &quot;EASY&quot;, &quot;MEDIUM&quot;, &quot;HARD&quot;)
+     */
+<span class="fc" id="L33">    public HudProjector(Maze maze, String levelId) {</span>
+<span class="fc" id="L34">        this.entrance = maze.entrance();</span>
+<span class="fc" id="L35">        this.exits = maze.exits();</span>
+<span class="fc" id="L36">        this.levelId = levelId;</span>
+<span class="fc" id="L37">        this.lives = Hero.START_LIVES;</span>
+<span class="fc" id="L38">        this.heroPosition = entrance;</span>
+<span class="fc" id="L39">        this.turnNumber = 0;</span>
+<span class="fc" id="L40">        this.gemsCollected = 0;</span>
+<span class="fc" id="L41">        this.compassBearingDegrees = calculateBearingToNearestExit(this.heroPosition);</span>
+<span class="fc" id="L42">    }</span>
+
+    /**
+     * Updates the projected HUD values in response to a domain event.
+     *
+     * @param event the event published by the game engine
+     */
+    @Override
+    public void onEvent(GameEvent event) {
+<span class="fc bfc" id="L51" title="All 2 branches covered.">        if (event instanceof HeroMoved moved) {</span>
+<span class="fc" id="L52">            this.heroPosition = moved.to();</span>
+<span class="fc" id="L53">            this.turnNumber++;</span>
+<span class="fc" id="L54">            this.compassBearingDegrees = calculateBearingToNearestExit(this.heroPosition);</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        } else if (event instanceof TeleportedThroughLoophole teleported) {</span>
+<span class="fc" id="L56">            this.heroPosition = teleported.to();</span>
+<span class="fc" id="L57">            this.compassBearingDegrees = calculateBearingToNearestExit(this.heroPosition);</span>
+<span class="fc bfc" id="L58" title="All 2 branches covered.">        } else if (event instanceof LifeLost lifeLost) {</span>
+<span class="fc" id="L59">            this.lives = lifeLost.livesLeft();</span>
+<span class="fc" id="L60">            this.heroPosition = entrance;</span>
+<span class="fc" id="L61">            this.compassBearingDegrees = calculateBearingToNearestExit(this.heroPosition);</span>
+<span class="fc bfc" id="L62" title="All 2 branches covered.">        } else if (event instanceof GemCollected gemCollected) {</span>
+<span class="fc" id="L63">            this.lives = gemCollected.livesNow();</span>
+<span class="fc" id="L64">            this.gemsCollected++;</span>
+        }
+<span class="fc" id="L66">    }</span>
+
+    /**
+     * Returns the hero's remaining lives.
+     *
+     * @return lives remaining (0 to 5)
+     */
+    public int lives() {
+<span class="fc" id="L74">        return lives;</span>
+    }
+
+    /**
+     * Returns the hero's current grid position.
+     *
+     * @return current position
+     */
+    public Position heroPosition() {
+<span class="fc" id="L83">        return heroPosition;</span>
+    }
+
+    /**
+     * Returns the number of turns taken so far.
+     *
+     * @return turn count
+     */
+    public int turnNumber() {
+<span class="fc" id="L92">        return turnNumber;</span>
+    }
+
+    /**
+     * Returns the total number of gems collected in this game.
+     *
+     * @return gems collected
+     */
+    public int gemsCollected() {
+<span class="fc" id="L101">        return gemsCollected;</span>
+    }
+
+    /**
+     * Returns the difficulty level identifier.
+     *
+     * @return level name (e.g. &quot;EASY&quot;)
+     */
+    public String levelId() {
+<span class="fc" id="L110">        return levelId;</span>
+    }
+
+    /**
+     * Returns the compass bearing in degrees towards the nearest exit.
+     * {@code 0} is North, {@code 90} is East, {@code 180} is South, {@code 270} is West.
+     *
+     * @return bearing angle in {@code [0, 360)}
+     */
+    public double compassBearingDegrees() {
+<span class="fc" id="L120">        return compassBearingDegrees;</span>
+    }
+
+    private double calculateBearingToNearestExit(Position from) {
+<span class="pc bpc" id="L124" title="2 of 4 branches missed.">        if (exits.isEmpty() || from == null) {</span>
+<span class="nc" id="L125">            return 0.0;</span>
+        }
+<span class="fc" id="L127">        Position nearest = exits.get(0);</span>
+<span class="fc" id="L128">        int bestDist = from.manhattanDistance(nearest);</span>
+<span class="pc bpc" id="L129" title="1 of 2 branches missed.">        for (int i = 1; i &lt; exits.size(); i++) {</span>
+<span class="nc" id="L130">            Position candidate = exits.get(i);</span>
+<span class="nc" id="L131">            int dist = from.manhattanDistance(candidate);</span>
+<span class="nc bnc" id="L132" title="All 2 branches missed.">            if (dist &lt; bestDist) {</span>
+<span class="nc" id="L133">                bestDist = dist;</span>
+<span class="nc" id="L134">                nearest = candidate;</span>
+            }
+        }
+<span class="fc" id="L137">        double dx = nearest.x() - from.x();</span>
+<span class="fc" id="L138">        double dy = nearest.y() - from.y();</span>
+<span class="fc" id="L139">        double degrees = Math.toDegrees(Math.atan2(dx, -dy));</span>
+<span class="fc" id="L140">        return (degrees + 360.0) % 360.0;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

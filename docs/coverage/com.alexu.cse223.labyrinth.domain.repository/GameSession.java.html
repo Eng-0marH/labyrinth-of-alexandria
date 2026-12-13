@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameSession.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.repository</a> &gt; <span class="el_source">GameSession.java</span></div><h1>GameSession.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.repository;
+
+import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
+import com.alexu.cse223.labyrinth.domain.events.GameEventLog;
+import com.alexu.cse223.labyrinth.domain.events.HudProjector;
+import com.alexu.cse223.labyrinth.domain.model.GameState;
+import java.time.Duration;
+import java.time.Instant;
+
+/**
+ * Holds all live components and metadata for a single active game session.
+ *
+ * &lt;p&gt;Stored in {@link GameRegistry} under its unique {@code id} so subsequent
+ * HTTP requests can resume the exact same game state, engine, and observers.
+ */
+public class GameSession {
+
+    private final String id;
+    private final String playerName;
+    private final String mazeId;
+    private final String levelId;
+    private final long seed;
+    private final GameState state;
+    private final GameEngine engine;
+    private final HudProjector hudProjector;
+    private final GameEventLog eventLog;
+    private final Instant startedAt;
+    private Instant endedAt;
+
+    /**
+     * Creates a new game session.
+     *
+     * @param id           unique identifier for this game
+     * @param playerName   name of the player
+     * @param mazeId       id of the maze loaded from the catalog
+     * @param levelId      difficulty level name (e.g. &quot;EASY&quot;, &quot;MEDIUM&quot;, &quot;HARD&quot;)
+     * @param seed         random seed used for deterministic replay and restart
+     * @param state        current domain state of the game
+     * @param engine       turn engine executing the rules
+     * @param hudProjector observer projecting HUD data from events
+     * @param eventLog     observer recording domain events
+     */
+<span class="fc" id="L43">    public GameSession(String id, String playerName, String mazeId, String levelId, long seed,</span>
+                       GameState state, GameEngine engine, HudProjector hudProjector,
+                       GameEventLog eventLog) {
+<span class="fc" id="L46">        this.id = id;</span>
+<span class="fc" id="L47">        this.playerName = playerName;</span>
+<span class="fc" id="L48">        this.mazeId = mazeId;</span>
+<span class="fc" id="L49">        this.levelId = levelId;</span>
+<span class="fc" id="L50">        this.seed = seed;</span>
+<span class="fc" id="L51">        this.state = state;</span>
+<span class="fc" id="L52">        this.engine = engine;</span>
+<span class="fc" id="L53">        this.hudProjector = hudProjector;</span>
+<span class="fc" id="L54">        this.eventLog = eventLog;</span>
+<span class="fc" id="L55">        this.startedAt = Instant.now();</span>
+<span class="fc" id="L56">    }</span>
+
+    /**
+     * Gives the unique id of this game. It is the {@code {id}} in every REST path.
+     *
+     * @return the game id
+     */
+<span class="fc" id="L63">    public String id() { return id; }</span>
+
+    /**
+     * Gives the display name of the player.
+     *
+     * @return the player's name, &quot;Explorer&quot; if none was sent
+     */
+<span class="fc" id="L70">    public String playerName() { return playerName; }</span>
+
+    /**
+     * Gives the id of the maze this game was loaded from.
+     *
+     * @return the maze id, for example &quot;catacombs&quot;
+     */
+<span class="fc" id="L77">    public String mazeId() { return mazeId; }</span>
+
+    /**
+     * Gives the difficulty level this game runs on.
+     *
+     * @return the registered level name, for example &quot;HARD&quot;
+     */
+<span class="fc" id="L84">    public String levelId() { return levelId; }</span>
+
+    /**
+     * Gives the seed that drives every random choice, so the game can be replayed.
+     *
+     * @return the random seed
+     */
+<span class="fc" id="L91">    public long seed() { return seed; }</span>
+
+    /**
+     * Gives the live game state. The engine mutates it on every turn.
+     *
+     * @return the mutable domain state
+     */
+<span class="fc" id="L98">    public GameState state() { return state; }</span>
+
+    /**
+     * Gives the engine that executes the turns of this game.
+     *
+     * @return the game engine
+     */
+<span class="fc" id="L105">    public GameEngine engine() { return engine; }</span>
+
+    /**
+     * Gives the HUD observer, which turns domain events into display data.
+     *
+     * @return the HUD projector attached to the engine
+     */
+<span class="fc" id="L112">    public HudProjector hudProjector() { return hudProjector; }</span>
+
+    /**
+     * Gives the event log observer, which keeps the events of recent turns.
+     *
+     * @return the event log attached to the engine
+     */
+<span class="fc" id="L119">    public GameEventLog eventLog() { return eventLog; }</span>
+
+    /**
+     * Gives the moment the session was created, used for the elapsed time.
+     *
+     * @return the start timestamp
+     */
+<span class="fc" id="L126">    public Instant startedAt() { return startedAt; }</span>
+
+    /**
+     * Stops the clock. Only the first call counts, so the elapsed time cannot grow
+     * after the game has ended.
+     *
+     * @param when the moment the game ended
+     */
+    public void markEnded(Instant when) {
+<span class="fc bfc" id="L135" title="All 2 branches covered.">        if (endedAt == null) {</span>
+<span class="fc" id="L136">            endedAt = when;</span>
+        }
+<span class="fc" id="L138">    }</span>
+
+    /**
+     * Time played so far, in whole seconds. Stays fixed once {@link #markEnded(Instant)}
+     * has been called; before that it counts up to the current moment.
+     *
+     * @return seconds between the start and the end (or now while the game is running)
+     */
+    public long elapsedSeconds() {
+<span class="fc bfc" id="L147" title="All 2 branches covered.">        Instant end = (endedAt != null) ? endedAt : Instant.now();</span>
+<span class="fc" id="L148">        return Duration.between(startedAt, end).getSeconds();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

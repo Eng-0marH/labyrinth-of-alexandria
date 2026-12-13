@@ -38,20 +38,25 @@ class GameControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].id").value("catacombs"));
 
-        // Start game using Angular's payload shape (mazeName + numeric level)
+        mockMvc.perform(get("/api/levels"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0]").value("EASY"))
+                .andExpect(jsonPath("$[2]").value("HARD"));
+
+        // Start a game the way the Angular client does: maze name + level name.
         mockMvc.perform(post("/api/games")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
                                   "playerName": "Bilal",
                                   "mazeName": "catacombs",
-                                  "level": 1
+                                  "level": "EASY"
                                 }
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("IN_PROGRESS"))
                 .andExpect(jsonPath("$.hud.lives").value(3))
-                .andExpect(jsonPath("$.hud.level").value(1));
+                .andExpect(jsonPath("$.hud.levelName").value("EASY"));
 
         // Create a deterministic session directly via facade to test moves, hud, restart, delete
         GameSession session = facade.startGame("Bilal", "catacombs", "MEDIUM", 77L);

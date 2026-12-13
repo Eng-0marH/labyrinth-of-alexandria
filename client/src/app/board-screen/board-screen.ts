@@ -14,11 +14,13 @@ const KEY_TO_DIRECTION: Record<string, Direction | undefined> = {
 const TERRAIN_SYMBOL: Record<CellType, string> = {
   WALL: '',
   FLOOR: '',
-  ENTRANCE: '',
+  ENTRANCE: '🏁',
   EXIT: '🚪',
   WELL: '🕳️',
   LOOPHOLE: '🌀',
 };
+
+type Occupant = 'hero' | 'enemy' | 'gem' | null;
 
 @Component({
   selector: 'app-board-screen',
@@ -69,18 +71,41 @@ export class BoardScreen implements OnInit {
 
   // What should we draw inside one square? Hero first, then enemy, gem, terrain.
   getSquareSymbol(gameState: GameState, rowIndex: number, columnIndex: number): string {
-    const squarePosition: Position = { row: rowIndex, column: columnIndex };
+    const position: Position = { row: rowIndex, column: columnIndex };
+    switch (this.occupantAt(gameState, position)) {
+      case 'hero':
+        return '🧙';
+      case 'enemy':
+        return '👹';
+      case 'gem':
+        return '💎';
+      default:
+        return TERRAIN_SYMBOL[gameState.mazeCells[rowIndex][columnIndex]];
+    }
+  }
 
-    if (this.isSamePosition(gameState.heroPosition, squarePosition)) {
-      return '🧙';
+  // CSS classes for one square: its terrain plus a highlight for what stands on it.
+  squareClasses(gameState: GameState, rowIndex: number, columnIndex: number, cellType: CellType): string {
+    const classes = ['square', 'square-' + cellType.toLowerCase()];
+    const occupant = this.occupantAt(gameState, { row: rowIndex, column: columnIndex });
+    if (occupant !== null) {
+      classes.push('has-' + occupant);
     }
-    if (gameState.enemyPositions.some((enemyPosition) => this.isSamePosition(enemyPosition, squarePosition))) {
-      return '👹';
+    return classes.join(' ');
+  }
+
+  // What is on a cell right now: the hero wins over an enemy, which wins over a gem.
+  private occupantAt(gameState: GameState, position: Position): Occupant {
+    if (this.isSamePosition(gameState.heroPosition, position)) {
+      return 'hero';
     }
-    if (gameState.gemPositions.some((gemPosition) => this.isSamePosition(gemPosition, squarePosition))) {
-      return '💎';
+    if (gameState.enemyPositions.some((enemyPosition) => this.isSamePosition(enemyPosition, position))) {
+      return 'enemy';
     }
-    return TERRAIN_SYMBOL[gameState.mazeCells[rowIndex][columnIndex]];
+    if (gameState.gemPositions.some((gemPosition) => this.isSamePosition(gemPosition, position))) {
+      return 'gem';
+    }
+    return null;
   }
 
   private isSamePosition(firstPosition: Position, secondPosition: Position): boolean {

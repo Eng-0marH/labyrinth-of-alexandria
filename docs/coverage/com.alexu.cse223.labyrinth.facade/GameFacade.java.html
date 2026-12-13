@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GameFacade.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.facade</a> &gt; <span class="el_source">GameFacade.java</span></div><h1>GameFacade.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.facade;
+
+import com.alexu.cse223.labyrinth.domain.adapter.MazeCatalog;
+import com.alexu.cse223.labyrinth.domain.creation.EnemyFactory;
+import com.alexu.cse223.labyrinth.domain.creation.GuardianEnemyFactory;
+import com.alexu.cse223.labyrinth.domain.engine.GameEngine;
+import com.alexu.cse223.labyrinth.domain.engine.GemSpawner;
+import com.alexu.cse223.labyrinth.domain.events.GameEventLog;
+import com.alexu.cse223.labyrinth.domain.events.HudProjector;
+import com.alexu.cse223.labyrinth.domain.model.Direction;
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.GameState;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.model.SeededRandomSource;
+import com.alexu.cse223.labyrinth.domain.repository.GameNotFoundException;
+import com.alexu.cse223.labyrinth.domain.repository.GameRegistry;
+import com.alexu.cse223.labyrinth.domain.repository.GameRepository;
+import com.alexu.cse223.labyrinth.domain.repository.GameSession;
+import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
+import com.alexu.cse223.labyrinth.domain.strategy.LevelProfile;
+import com.alexu.cse223.labyrinth.domain.strategy.LevelRegistry;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.LongFunction;
+
+/**
+ * Single entry point into the Labyrinth game domain (the Facade pattern).
+ *
+ * &lt;p&gt;Coordinates maze loading, enemy creation, engine setup, observer registration,
+ * and session persistence so the REST layer never interacts directly with internal
+ * domain classes.
+ */
+public class GameFacade {
+
+    /** Default probability of spawning a gem on each valid turn. */
+    public static final double DEFAULT_GEM_PROBABILITY = 0.15;
+
+    /** Default maximum number of gems allowed on the board simultaneously. */
+    public static final int DEFAULT_MAX_GEMS = 3;
+
+    private final GameRepository repository;
+    private final MazeCatalog mazeCatalog;
+    private final LevelRegistry levelRegistry;
+    private final EnemyFactory enemyFactory;
+    private final LongFunction&lt;RandomSource&gt; randomSourceFactory;
+
+    /**
+     * Creates a facade wired to the shared {@link GameRegistry} and default levels.
+     */
+    public GameFacade() {
+<span class="fc" id="L54">        this(</span>
+<span class="fc" id="L55">                GameRegistry.getInstance(),</span>
+<span class="fc" id="L56">                GameRegistry.getInstance().mazeCatalog(),</span>
+<span class="fc" id="L57">                LevelRegistry.withDefaults(),</span>
+<span class="fc" id="L58">                new GuardianEnemyFactory(),</span>
+<span class="fc" id="L59">                SeededRandomSource::new</span>
+        );
+<span class="fc" id="L61">    }</span>
+
+    /**
+     * Creates a facade with explicit collaborators (useful for dependency injection and testing).
+     *
+     * @param repository          store for active game sessions
+     * @param mazeCatalog         catalogue of available mazes
+     * @param levelRegistry       registry mapping level names to enemy strategies
+     * @param enemyFactory        factory creating enemies for a maze
+     * @param randomSourceFactory builds a deterministic {@link RandomSource} from a seed
+     */
+<span class="fc" id="L72">    public GameFacade(GameRepository repository,</span>
+                      MazeCatalog mazeCatalog,
+                      LevelRegistry levelRegistry,
+                      EnemyFactory enemyFactory,
+                      LongFunction&lt;RandomSource&gt; randomSourceFactory) {
+<span class="fc" id="L77">        this.repository = repository;</span>
+<span class="fc" id="L78">        this.mazeCatalog = mazeCatalog;</span>
+<span class="fc" id="L79">        this.levelRegistry = levelRegistry;</span>
+<span class="fc" id="L80">        this.enemyFactory = enemyFactory;</span>
+<span class="fc" id="L81">        this.randomSourceFactory = randomSourceFactory;</span>
+<span class="fc" id="L82">    }</span>
+
+    /**
+     * Lists all mazes available to start a new game.
+     *
+     * @return list of maze metadata (id and display name)
+     */
+    public List&lt;MazeCatalog.MazeInfo&gt; listMazes() {
+<span class="fc" id="L90">        return mazeCatalog.list();</span>
+    }
+
+    /**
+     * Lists all difficulty levels available to start a new game.
+     *
+     * @return the registered level names in registration order, for example [EASY, MEDIUM, HARD]
+     */
+    public List&lt;String&gt; listLevels() {
+<span class="fc" id="L99">        return levelRegistry.levels();</span>
+    }
+
+    /**
+     * Starts a new game session, wires the HUD and event-log observers, and saves it.
+     *
+     * @param playerName display name of the player (defaults to {@code &quot;Explorer&quot;} if blank)
+     * @param mazeId     identifier of the maze in {@link MazeCatalog}
+     * @param level      difficulty level identifier (e.g. {@code &quot;EASY&quot;}, {@code &quot;MEDIUM&quot;}, {@code &quot;HARD&quot;})
+     * @param seed       optional random seed for deterministic play; generated if {@code null}
+     * @return the newly created {@link GameSession}
+     */
+    public GameSession startGame(String playerName, String mazeId, String level, Long seed) {
+<span class="pc bpc" id="L112" title="1 of 4 branches missed.">        if (mazeId == null || mazeId.isBlank()) {</span>
+<span class="fc" id="L113">            throw new IllegalArgumentException(&quot;Maze id is required&quot;);</span>
+        }
+<span class="pc bpc" id="L115" title="1 of 4 branches missed.">        String cleanPlayer = (playerName == null || playerName.isBlank()) ? &quot;Explorer&quot; : playerName.trim();</span>
+<span class="fc bfc" id="L116" title="All 2 branches covered.">        long actualSeed = (seed != null) ? seed : ThreadLocalRandom.current().nextLong();</span>
+<span class="fc" id="L117">        String gameId = UUID.randomUUID().toString();</span>
+
+<span class="fc" id="L119">        GameSession session = buildSession(gameId, cleanPlayer, mazeId.trim(), level, actualSeed);</span>
+<span class="fc" id="L120">        repository.save(session);</span>
+<span class="fc" id="L121">        return session;</span>
+    }
+
+    /**
+     * Retrieves an active game session by its unique identifier.
+     *
+     * @param gameId the game session id
+     * @return the matching {@link GameSession}
+     * @throws GameNotFoundException if no session exists with {@code gameId}
+     */
+    public GameSession getGame(String gameId) {
+<span class="fc" id="L132">        return repository.findById(gameId)</span>
+<span class="fc" id="L133">                .orElseThrow(() -&gt; new GameNotFoundException(gameId));</span>
+    }
+
+    /**
+     * Advances the specified game by one turn in the given direction.
+     *
+     * @param gameId    the game session id
+     * @param direction the direction the hero attempts to move
+     * @return the updated {@link GameSession}
+     * @throws GameNotFoundException if no session exists with {@code gameId}
+     * @throws IllegalArgumentException if {@code direction} is {@code null}
+     */
+    public GameSession move(String gameId, Direction direction) {
+<span class="fc bfc" id="L146" title="All 2 branches covered.">        if (direction == null) {</span>
+<span class="fc" id="L147">            throw new IllegalArgumentException(&quot;Move direction is required&quot;);</span>
+        }
+<span class="fc" id="L149">        GameSession session = getGame(gameId);</span>
+<span class="fc" id="L150">        session.engine().move(direction);</span>
+<span class="pc bpc" id="L151" title="1 of 2 branches missed.">        if (session.state().isOver()) {</span>
+<span class="nc" id="L152">            session.markEnded(Instant.now());</span>
+        }
+<span class="fc" id="L154">        return session;</span>
+    }
+
+    /**
+     * Returns the current HUD projection for the specified game.
+     *
+     * @param gameId the game session id
+     * @return the session's {@link HudProjector}
+     * @throws GameNotFoundException if no session exists with {@code gameId}
+     */
+    public HudProjector getHud(String gameId) {
+<span class="fc" id="L165">        return getGame(gameId).hudProjector();</span>
+    }
+
+    /**
+     * Resets an existing game back to its initial state using the same maze, level, and seed.
+     *
+     * @param gameId the game session id to restart
+     * @return the freshly reset {@link GameSession}
+     * @throws GameNotFoundException if no session exists with {@code gameId}
+     */
+    public GameSession restart(String gameId) {
+<span class="fc" id="L176">        GameSession existing = getGame(gameId);</span>
+<span class="fc" id="L177">        GameSession restarted = buildSession(</span>
+<span class="fc" id="L178">                existing.id(),</span>
+<span class="fc" id="L179">                existing.playerName(),</span>
+<span class="fc" id="L180">                existing.mazeId(),</span>
+<span class="fc" id="L181">                existing.levelId(),</span>
+<span class="fc" id="L182">                existing.seed()</span>
+        );
+<span class="fc" id="L184">        repository.save(restarted);</span>
+<span class="fc" id="L185">        return restarted;</span>
+    }
+
+    /**
+     * Deletes an active game session from the repository.
+     *
+     * @param gameId the game session id to remove
+     * @throws GameNotFoundException if no session exists with {@code gameId}
+     */
+    public void deleteGame(String gameId) {
+<span class="fc bfc" id="L195" title="All 2 branches covered.">        if (!repository.deleteById(gameId)) {</span>
+<span class="fc" id="L196">            throw new GameNotFoundException(gameId);</span>
+        }
+<span class="fc" id="L198">    }</span>
+
+    private GameSession buildSession(String gameId, String playerName, String mazeId,
+                                     String level, long seed) {
+<span class="fc" id="L202">        Maze maze = mazeCatalog.load(mazeId);</span>
+<span class="fc" id="L203">        LevelProfile profile = levelRegistry.profile(level);</span>
+<span class="fc" id="L204">        RandomSource random = randomSourceFactory.apply(seed);</span>
+
+<span class="fc" id="L206">        List&lt;Enemy&gt; enemies = enemyFactory.createEnemies(maze, profile.enemyCount(), random);</span>
+<span class="fc" id="L207">        GameState state = new GameState(maze, enemies);</span>
+<span class="fc" id="L208">        GemSpawner gemSpawner = new GemSpawner(DEFAULT_GEM_PROBABILITY, DEFAULT_MAX_GEMS, random);</span>
+<span class="fc" id="L209">        EnemyMovementStrategy strategy = profile.newStrategy();</span>
+
+<span class="fc" id="L211">        GameEngine engine = new GameEngine(state, strategy, gemSpawner, random);</span>
+<span class="fc" id="L212">        HudProjector hudProjector = new HudProjector(maze, profile.id());</span>
+<span class="fc" id="L213">        GameEventLog eventLog = new GameEventLog();</span>
+
+<span class="fc" id="L215">        engine.addListener(hudProjector);</span>
+<span class="fc" id="L216">        engine.addListener(eventLog);</span>
+
+<span class="fc" id="L218">        return new GameSession(</span>
+<span class="fc" id="L219">                gameId,</span>
+<span class="fc" id="L220">                playerName,</span>
+<span class="fc" id="L221">                mazeId,</span>
+<span class="fc" id="L222">                profile.id(),</span>
+<span class="fc" id="L223">                seed,</span>
+<span class="fc" id="L224">                state,</span>
+<span class="fc" id="L225">                engine,</span>
+<span class="fc" id="L226">                hudProjector,</span>
+<span class="fc" id="L227">                eventLog</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

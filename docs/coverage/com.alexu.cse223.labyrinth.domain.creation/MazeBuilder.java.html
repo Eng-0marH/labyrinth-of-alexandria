@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>MazeBuilder.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.creation</a> &gt; <span class="el_source">MazeBuilder.java</span></div><h1>MazeBuilder.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.creation;
+
+import com.alexu.cse223.labyrinth.domain.model.CellType;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Builder for {@link Maze}: assembles a maze piece by piece (cells, loophole pairs) and only
+ * hands out a maze that passed the {@link MazeValidator}. Every maze loader goes through here,
+ * so &quot;a maze that breaks the rules never exists&quot; is enforced in exactly one place.
+ *
+ * &lt;p&gt;A new builder is an all-WALL grid; the caller carves it out.
+ */
+public class MazeBuilder {
+
+    private final CellType[][] grid; // grid[y][x]
+<span class="fc" id="L20">    private final Map&lt;Position, Position&gt; loopholePairs = new HashMap&lt;&gt;();</span>
+    private final MazeValidator validator;
+
+    /**
+     * Starts an all-WALL maze, checked by a default {@link MazeValidator}.
+     *
+     * @param width  the number of columns, at least 1
+     * @param height the number of rows, at least 1
+     * @throws IllegalArgumentException if width or height is below 1
+     */
+    public MazeBuilder(int width, int height) {
+<span class="fc" id="L31">        this(width, height, new MazeValidator());</span>
+<span class="fc" id="L32">    }</span>
+
+    /**
+     * Starts an all-WALL maze with a custom validator.
+     *
+     * @param width     the number of columns, at least 1
+     * @param height    the number of rows, at least 1
+     * @param validator the rules the finished maze must obey
+     * @throws IllegalArgumentException if width or height is below 1
+     */
+<span class="fc" id="L42">    public MazeBuilder(int width, int height, MazeValidator validator) {</span>
+<span class="fc bfc" id="L43" title="All 4 branches covered.">        if (width &lt; 1 || height &lt; 1) {</span>
+<span class="fc" id="L44">            throw new IllegalArgumentException(&quot;A maze needs at least one column and one row, got &quot;</span>
+<span class="fc" id="L45">                    + width + &quot;x&quot; + height);</span>
+        }
+<span class="fc" id="L47">        this.grid = new CellType[height][width];</span>
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        for (CellType[] row : grid) {</span>
+<span class="fc" id="L49">            Arrays.fill(row, CellType.WALL);</span>
+        }
+<span class="fc" id="L51">        this.validator = validator;</span>
+<span class="fc" id="L52">    }</span>
+
+    /**
+     * Sets one cell. Overwriting a LOOPHOLE with another type also dissolves its pair.
+     *
+     * @param x    the column
+     * @param y    the row
+     * @param type the new cell type
+     * @return this builder, so calls can be chained
+     * @throws IllegalArgumentException if (x, y) is outside the grid
+     */
+    public MazeBuilder cell(int x, int y, CellType type) {
+<span class="fc" id="L64">        requireInside(x, y);</span>
+<span class="pc bpc" id="L65" title="1 of 4 branches missed.">        if (grid[y][x] == CellType.LOOPHOLE &amp;&amp; type != CellType.LOOPHOLE) {</span>
+<span class="fc" id="L66">            Position partner = loopholePairs.remove(new Position(x, y));</span>
+<span class="pc bpc" id="L67" title="1 of 2 branches missed.">            if (partner != null) {</span>
+<span class="fc" id="L68">                loopholePairs.remove(partner);</span>
+            }
+        }
+<span class="fc" id="L71">        grid[y][x] = type;</span>
+<span class="fc" id="L72">        return this;</span>
+    }
+
+    /**
+     * Turns two cells into a loophole pair (entering one teleports the hero to the other).
+     *
+     * @param a one end of the pair
+     * @param b the other end
+     * @return this builder, so calls can be chained
+     * @throws IllegalArgumentException if a cell is outside the grid, both ends are the same
+     *                                  cell, or a cell already belongs to a pair
+     */
+    public MazeBuilder loopholePair(Position a, Position b) {
+<span class="fc" id="L85">        requireInside(a.x(), a.y());</span>
+<span class="fc" id="L86">        requireInside(b.x(), b.y());</span>
+<span class="fc bfc" id="L87" title="All 2 branches covered.">        if (a.equals(b)) {</span>
+<span class="fc" id="L88">            throw new IllegalArgumentException(&quot;A loophole cannot be its own partner: &quot; + a);</span>
+        }
+<span class="pc bpc" id="L90" title="1 of 4 branches missed.">        if (loopholePairs.containsKey(a) || loopholePairs.containsKey(b)) {</span>
+<span class="fc" id="L91">            throw new IllegalArgumentException(&quot;A loophole cell can belong to only one pair: &quot; + a + &quot; / &quot; + b);</span>
+        }
+<span class="fc" id="L93">        grid[a.y()][a.x()] = CellType.LOOPHOLE;</span>
+<span class="fc" id="L94">        grid[b.y()][b.x()] = CellType.LOOPHOLE;</span>
+<span class="fc" id="L95">        loopholePairs.put(a, b);</span>
+<span class="fc" id="L96">        loopholePairs.put(b, a);</span>
+<span class="fc" id="L97">        return this;</span>
+    }
+
+    /**
+     * Finishes the maze. The builder keeps its own copy of the grid, so it can be changed and
+     * built again without affecting mazes already handed out.
+     *
+     * @return a validated maze
+     * @throws InvalidMazeException listing every rule the maze breaks
+     */
+    public Maze build() {
+<span class="fc" id="L108">        CellType[][] copy = new CellType[grid.length][];</span>
+<span class="fc bfc" id="L109" title="All 2 branches covered.">        for (int y = 0; y &lt; grid.length; y++) {</span>
+<span class="fc" id="L110">            copy[y] = grid[y].clone();</span>
+        }
+<span class="fc" id="L112">        Maze maze = new Maze(copy, new HashMap&lt;&gt;(loopholePairs));</span>
+<span class="fc" id="L113">        validator.validate(maze);</span>
+<span class="fc" id="L114">        return maze;</span>
+    }
+
+    private void requireInside(int x, int y) {
+<span class="pc bpc" id="L118" title="2 of 8 branches missed.">        if (x &lt; 0 || x &gt;= grid[0].length || y &lt; 0 || y &gt;= grid.length) {</span>
+<span class="fc" id="L119">            throw new IllegalArgumentException(&quot;Cell (&quot; + x + &quot;, &quot; + y + &quot;) is outside the &quot;</span>
+<span class="fc" id="L120">                    + grid[0].length + &quot;x&quot; + grid.length + &quot; grid&quot;);</span>
+        }
+<span class="fc" id="L122">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

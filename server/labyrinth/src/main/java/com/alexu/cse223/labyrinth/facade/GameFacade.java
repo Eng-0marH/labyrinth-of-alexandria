@@ -20,6 +20,7 @@ import com.alexu.cse223.labyrinth.domain.repository.GameSession;
 import com.alexu.cse223.labyrinth.domain.strategy.EnemyMovementStrategy;
 import com.alexu.cse223.labyrinth.domain.strategy.LevelProfile;
 import com.alexu.cse223.labyrinth.domain.strategy.LevelRegistry;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -90,6 +91,15 @@ public class GameFacade {
     }
 
     /**
+     * Lists all difficulty levels available to start a new game.
+     *
+     * @return the registered level names in registration order, for example [EASY, MEDIUM, HARD]
+     */
+    public List<String> listLevels() {
+        return levelRegistry.levels();
+    }
+
+    /**
      * Starts a new game session, wires the HUD and event-log observers, and saves it.
      *
      * @param playerName display name of the player (defaults to {@code "Explorer"} if blank)
@@ -138,6 +148,9 @@ public class GameFacade {
         }
         GameSession session = getGame(gameId);
         session.engine().move(direction);
+        if (session.state().isOver()) {
+            session.markEnded(Instant.now());
+        }
         return session;
     }
 

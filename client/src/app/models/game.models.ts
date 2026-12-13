@@ -18,7 +18,7 @@ export interface HudInfo {
   heroPosition: Position;
   turnNumber: number;
   gemsCollected: number;
-  level: number;
+  levelName: string;
   compassBearingDegrees: number; // 0 = north, 90 = east, 180 = south, 270 = west
 }
 
@@ -27,6 +27,7 @@ export interface GameState {
   gameId: string;
   status: GameStatus;
   score: number;
+  elapsedSeconds: number;
   mazeCells: CellType[][]; // mazeCells[row][column]
   heroPosition: Position;
   enemyPositions: Position[];
@@ -34,9 +35,15 @@ export interface GameState {
   hud: HudInfo;
 }
 
+// One entry from GET /api/mazes.
+export interface MazeInfo {
+  id: string;
+  name: string;
+}
+
 // What we send when the player presses "Start game".
 export interface StartGameRequest {
   playerName: string;
-  mazeName: string;
-  level: number;
+  mazeId: string;
+  level: string;
 }

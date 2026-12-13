@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EnemyFactory.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">labyrinth</a> &gt; <a href="index.source.html" class="el_package">com.alexu.cse223.labyrinth.domain.creation</a> &gt; <span class="el_source">EnemyFactory.java</span></div><h1>EnemyFactory.java</h1><pre class="source lang-java linenums">package com.alexu.cse223.labyrinth.domain.creation;
+
+import com.alexu.cse223.labyrinth.domain.model.CellType;
+import com.alexu.cse223.labyrinth.domain.model.Enemy;
+import com.alexu.cse223.labyrinth.domain.model.Maze;
+import com.alexu.cse223.labyrinth.domain.model.Position;
+import com.alexu.cse223.labyrinth.domain.model.RandomSource;
+import com.alexu.cse223.labyrinth.domain.strategy.LegalMoves;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Factory Method for the inhabitants of a maze. {@link #createEnemies} decides &lt;em&gt;where&lt;/em&gt;
+ * enemies start (the same for every kind); the abstract {@link #createEnemy} decides &lt;em&gt;what&lt;/em&gt;
+ * gets created. A new kind of enemy is a new subclass, and the placement code is untouched.
+ *
+ * &lt;p&gt;Placement rules: enemies start on plain FLOOR cells that can be walked to from the entrance,
+ * all on different cells, preferably at least {@value #MIN_SPAWN_DISTANCE} cells (Manhattan)
+ * away from the entrance so the hero is not attacked on turn one.
+ */
+<span class="fc" id="L26">public abstract class EnemyFactory {</span>
+
+    /** Preferred minimum Manhattan distance between the entrance and an enemy's start cell. */
+    public static final int MIN_SPAWN_DISTANCE = 5;
+
+    /**
+     * Creates one enemy. This is the factory method that subclasses implement.
+     *
+     * @param start the cell the enemy starts on
+     * @return a new enemy standing on {@code start}
+     */
+    protected abstract Enemy createEnemy(Position start);
+
+    /**
+     * Creates and places a number of enemies. The same seed gives the same placement.
+     *
+     * @param maze   the maze to place them in (it must have an entrance)
+     * @param count  how many enemies to create, at least 1
+     * @param random the source of randomness for choosing start cells
+     * @return the new enemies, each on its own FLOOR cell
+     * @throws IllegalArgumentException if {@code count} is below 1 or the maze has fewer usable
+     *                                  start cells than {@code count}
+     */
+    public final List&lt;Enemy&gt; createEnemies(Maze maze, int count, RandomSource random) {
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        if (count &lt; 1) {</span>
+<span class="fc" id="L51">            throw new IllegalArgumentException(&quot;Cannot create &quot; + count + &quot; enemies&quot;);</span>
+        }
+<span class="fc" id="L53">        Position entrance = maze.entrance();</span>
+<span class="fc" id="L54">        List&lt;Position&gt; far = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L55">        List&lt;Position&gt; near = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L56" title="All 2 branches covered.">        for (Position cell : walkableFloorFrom(maze, entrance)) {</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">            if (cell.manhattanDistance(entrance) &gt;= MIN_SPAWN_DISTANCE) {</span>
+<span class="fc" id="L58">                far.add(cell);</span>
+<span class="fc" id="L59">            } else {</span>
+<span class="fc" id="L60">                near.add(cell);</span>
+            }
+        }
+
+<span class="fc" id="L64">        List&lt;Enemy&gt; enemies = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L65" title="All 4 branches covered.">        while (enemies.size() &lt; count &amp;&amp; !far.isEmpty()) {</span>
+<span class="fc" id="L66">            enemies.add(createEnemy(far.remove(random.nextInt(far.size()))));</span>
+        }
+        // Small maze: fall back to the cells farthest from the entrance.
+<span class="fc" id="L69">        near.sort(Comparator.comparingInt((Position p) -&gt; p.manhattanDistance(entrance)).reversed());</span>
+<span class="fc bfc" id="L70" title="All 2 branches covered.">        for (Position cell : near) {</span>
+<span class="fc bfc" id="L71" title="All 2 branches covered.">            if (enemies.size() &gt;= count) {</span>
+<span class="fc" id="L72">                break;</span>
+            }
+<span class="fc" id="L74">            enemies.add(createEnemy(cell));</span>
+        }
+<span class="fc bfc" id="L76" title="All 2 branches covered.">        if (enemies.size() &lt; count) {</span>
+<span class="fc" id="L77">            throw new IllegalArgumentException(&quot;The maze has room for only &quot; + enemies.size()</span>
+<span class="fc" id="L78">                    + &quot; enemies, but &quot; + count + &quot; were requested&quot;);</span>
+        }
+<span class="fc" id="L80">        return enemies;</span>
+    }
+
+    /** FLOOR cells an enemy could walk to from the entrance, in breadth-first order. */
+    private List&lt;Position&gt; walkableFloorFrom(Maze maze, Position entrance) {
+<span class="fc" id="L85">        List&lt;Position&gt; floor = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L86">        Set&lt;Position&gt; seen = new HashSet&lt;&gt;();</span>
+<span class="fc" id="L87">        Deque&lt;Position&gt; queue = new ArrayDeque&lt;&gt;();</span>
+<span class="fc" id="L88">        seen.add(entrance);</span>
+<span class="fc" id="L89">        queue.add(entrance);</span>
+<span class="fc bfc" id="L90" title="All 2 branches covered.">        while (!queue.isEmpty()) {</span>
+<span class="fc" id="L91">            Position current = queue.poll();</span>
+<span class="fc bfc" id="L92" title="All 2 branches covered.">            if (maze.typeAt(current) == CellType.FLOOR) {</span>
+<span class="fc" id="L93">                floor.add(current);</span>
+            }
+<span class="fc bfc" id="L95" title="All 2 branches covered.">            for (Position next : LegalMoves.neighbours(maze, current)) {</span>
+<span class="fc bfc" id="L96" title="All 2 branches covered.">                if (seen.add(next)) {</span>
+<span class="fc" id="L97">                    queue.add(next);</span>
+                }
+            }
+        }
+<span class="fc" id="L101">        return floor;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>
