@@ -235,4 +235,4 @@ cd client; npm test -- --watch=false     # client tests
 | Javadoc HTML | [`docs/javadoc/index.html`](docs/javadoc/index.html) | 
 | JaCoCo HTML report | [`docs/coverage/index.html`](docs/coverage/index.html) | |
 | Report PDF | `docs/report.pdf` |
-| Demo video | — |
+| Demo video | https://drive.google.com/file/d/1ni2ND1J3DX_tX3k5Vdcz-XKH-4YxhNxV/view?usp=sharing|
